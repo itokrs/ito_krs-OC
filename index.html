@@ -152,8 +152,9 @@
       max-width: 1440px;
       margin: 0 auto;
       background: #ffffff;
-      display: grid;
-      grid-template-columns: 1fr 1.05fr 1fr;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
       user-select: none;
       transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
@@ -165,111 +166,53 @@
       opacity: 0;
     }
 
-    .collage-col {
-      position: relative;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .collage-col + .collage-col {
-      border-left: 2px solid #2b2623;
-    }
-
-    .standee-layer-box {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 18px 14px 8px;
-    }
-
-    /* 二人の後ろで回転するリング */
-    .intro-orbit-ring {
-      position: absolute;
-      top: 34%;
-      left: 50%;
-      width: min(96%, 640px);
-      aspect-ratio: 1 / 1;
-      object-fit: contain;
-      transform: translate(-50%, -50%) rotate(0deg);
-      transform-origin: center center;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.96;
-      animation: orbitRingSpin 28s linear infinite;
-    }
-
-    .intro-orbit-ring.reverse-spin {
-      animation: orbitRingSpinReverse 32s linear infinite;
-    }
-
-    @keyframes orbitRingSpin {
-      0% { transform: translate(-50%, -50%) rotate(0deg); }
-      100% { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-
-    @keyframes orbitRingSpinReverse {
-      0% { transform: translate(-50%, -50%) rotate(0deg); }
-      100% { transform: translate(-50%, -50%) rotate(-360deg); }
-    }
-
-    .intro-full-layer.saku-diag {
-      transform: translate(-18px, -18px);
-    }
-
-    #screen-intro.active .intro-full-layer.saku-diag {
-      animation: sakuSlideUpLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes sakuSlideUpLeft {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(-18px, -18px); }
-    }
-
-    .intro-full-layer.ito-diag {
-      transform: translate(18px, -18px);
-    }
-
-    #screen-intro.active .intro-full-layer.ito-diag {
-      animation: itoSlideUpRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes itoSlideUpRight {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(18px, -18px); }
-    }
-
-    .intro-full-layer {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      max-height: 94%;
-      object-fit: contain;
-      object-position: center bottom;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    /* 真ん中：額縁（絵画1.jpg） */
     .collage-col-mid {
       position: relative;
       width: 100%;
       height: 100%;
-      background: #ffffff;
+      background: transparent;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 22px;
+      padding: 20px 16px;
+      z-index: 4;
+    }
+
+    .center-ring-cluster {
+      position: relative;
+      width: min(560px, 92vw);
+      height: min(620px, 88vh);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-surround-ring {
+      position: absolute;
+      top: 41%;
+      left: 50%;
+      width: min(460px, 84vw);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: center center;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.96;
+      animation: surroundRingSpin 32s linear infinite;
+    }
+
+    @keyframes surroundRingSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
     .center-painting-frame-btn {
       position: relative;
-      width: 100%;
-      height: 100%;
-      max-width: 420px;
-      max-height: 88vh;
+      z-index: 2;
+      width: min(210px, 42vw);
       padding: 0;
       border: none;
       background: transparent;
@@ -277,24 +220,43 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-top: -18px;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
     }
 
     .center-painting-frame-btn:hover {
-      transform: scale(1.035) translateY(-4px);
+      transform: scale(1.04) translateY(-3px);
     }
 
     .center-painting-img {
       width: 100%;
-      height: 100%;
+      height: auto;
+      max-height: 36vh;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 14px 26px rgba(25, 22, 16, 0.22));
+      filter: drop-shadow(0 12px 22px rgba(25, 22, 16, 0.24));
       transition: filter 0.45s ease;
     }
 
     .center-painting-frame-btn:hover .center-painting-img {
-      filter: drop-shadow(0 20px 34px rgba(184, 152, 88, 0.34));
+      filter: drop-shadow(0 16px 28px rgba(184, 152, 88, 0.36));
+    }
+
+    .center-tap-label {
+      position: relative;
+      z-index: 3;
+      margin-top: 44px;
+      font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+      letter-spacing: 0.24em;
+      color: #1f1c18;
+      pointer-events: none;
+      animation: tapPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes tapPulse {
+      0%, 100% { opacity: 0.72; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); }
     }
 
     .missing-img-badge {
@@ -311,39 +273,30 @@
       word-break: break-all;
     }
 
-    /* スマホ表示：立ち絵を大きく、リングを立ち絵の後ろに自然配置 */
     @media (max-width: 760px) {
-      .intro-collage-board {
-        grid-template-columns: 1.06fr 0.94fr 1.06fr;
+      .center-ring-cluster {
+        width: 96vw;
+        height: 82vh;
       }
 
-      .collage-col + .collage-col {
-        border-left-width: 1.5px;
-      }
-
-      .standee-layer-box {
-        padding: 12px 2px 14px;
-      }
-
-      .intro-full-layer {
-        width: 124%;
-        max-width: 124%;
-        max-height: 78%;
-      }
-
-      .intro-orbit-ring {
-        top: 56%;
-        left: 50%;
-        width: 145%;
-        max-width: 240px;
-      }
-
-      .collage-col-mid {
-        padding: 14px 4px;
+      .center-surround-ring {
+        top: 39%;
+        width: min(370px, 88vw);
       }
 
       .center-painting-frame-btn {
-        max-height: 58vh;
+        width: min(145px, 38vw);
+        margin-top: -28px;
+      }
+
+      .center-painting-img {
+        max-height: 26vh;
+      }
+
+      .center-tap-label {
+        margin-top: 56px;
+        font-size: 1.05rem;
+        letter-spacing: 0.22em;
       }
     }
 
@@ -745,7 +698,7 @@
     #screen-specimen {
       z-index: 30;
       background: #ece9e2;
-      padding: 18px 24px;
+      padding: 14px 24px 22px;
       overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -783,7 +736,7 @@
     .slide-sheet {
       width: 100%;
       max-width: 1260px;
-      margin: 4px auto 12px;
+      margin: 4px auto 14px;
       background: #ffffff;
       box-shadow: 0 16px 44px rgba(30, 26, 20, 0.16);
       border: 1px solid #ded8cc;
@@ -1422,22 +1375,34 @@
       white-space: pre;
     }
 
-    .return-shelf-btn {
+    .specimen-bottom-bar {
       width: 100%;
-      padding: 9px 14px;
-      background: #f5f1e8;
-      color: #2c2620;
+      max-width: 1260px;
+      margin: 8px auto 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .return-shelf-btn {
+      display: inline-block;
+      min-width: 160px;
+      padding: 7px 28px;
+      background: #ffffff;
+      color: #3d3326;
       border: 1px solid #bfa163;
-      border-radius: 4px;
+      border-radius: 20px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       letter-spacing: 0.16em;
       cursor: pointer;
-      transition: background 0.2s;
+      box-shadow: 0 2px 8px rgba(45, 38, 30, 0.1);
+      transition: background 0.2s, transform 0.2s;
     }
 
     .return-shelf-btn:hover {
-      background: #ebe2cf;
+      background: #f7f1e3;
+      transform: translateY(-1px);
     }
 
     @media (max-width: 960px) {
@@ -1449,7 +1414,7 @@
         grid-template-columns: 1fr;
         padding: 16px 12px;
         gap: 16px;
-        margin: 4px auto 16px;
+        margin: 4px auto 12px;
         border-radius: 6px;
       }
 
@@ -1590,7 +1555,7 @@
       }
 
       .return-shelf-btn {
-        padding: 11px 14px;
+        padding: 9px 26px;
         font-size: 0.85rem;
       }
     }
@@ -1644,35 +1609,20 @@
   <!-- タイトル画面 -->
   <div id="screen-intro" class="screen" onclick="handleIntroTap(event)">
     <div class="intro-collage-board">
-
-      <!-- 左：朔立ち絵（後ろで回転する丸1＋立ち絵） -->
-      <div class="collage-col">
-        <div class="standee-layer-box">
-          <img class="intro-orbit-ring" data-src="丸1.png" alt="" aria-hidden="true">
-          <img class="intro-full-layer saku-diag" data-src="朔立ち絵2.png" alt="黒瀬 朔 立ち絵">
+      <div class="collage-col-mid">
+        <div class="center-ring-cluster">
+          <img class="center-surround-ring" data-src="丸1.png" alt="" aria-hidden="true">
+          <button
+            type="button"
+            class="center-painting-frame-btn"
+            aria-label="額縁に近づいてギャラリーを開く"
+            onclick="handleFrameZoomTap(event)"
+          >
+            <img class="center-painting-img" data-src="絵画1.jpg" alt="中央の額縁">
+          </button>
+          <div class="center-tap-label">TAP</div>
         </div>
       </div>
-
-      <!-- 真ん中：額縁（絵画1.jpg）をタップで近づきながらギャラリーへ -->
-      <div class="collage-col collage-col-mid">
-        <button
-          type="button"
-          class="center-painting-frame-btn"
-          aria-label="額縁に近づいてギャラリーを開く"
-          onclick="handleFrameZoomTap(event)"
-        >
-          <img class="center-painting-img" data-src="絵画1.jpg" alt="中央の額縁">
-        </button>
-      </div>
-
-      <!-- 右：依都立ち絵（後ろで回転する丸1＋立ち絵） -->
-      <div class="collage-col">
-        <div class="standee-layer-box">
-          <img class="intro-orbit-ring reverse-spin" data-src="丸1.png" alt="" aria-hidden="true">
-          <img class="intro-full-layer ito-diag" data-src="いと立ち絵2.png" alt="黒瀬 依都 立ち絵">
-        </div>
-      </div>
-
     </div>
   </div>
 
@@ -1802,10 +1752,12 @@
         </div>
 
         <div class="slide-quote-box" id="slide-quote"></div>
-
-        <button class="return-shelf-btn" onclick="goToGallery()">return</button>
       </div>
 
+    </div>
+
+    <div class="specimen-bottom-bar">
+      <button class="return-shelf-btn" onclick="goToGallery()">return</button>
     </div>
   </div>
 
@@ -1955,27 +1907,13 @@
     }
     createFloatingParticles();
 
-    function replayIntroDiagAnimations() {
-      const introScreen = document.getElementById('screen-intro');
-      if (introScreen) {
-        introScreen.classList.remove('zooming-in');
-      }
-      const animTargets = document.querySelectorAll(
-        '.intro-full-layer.saku-diag, .intro-full-layer.ito-diag'
-      );
-      animTargets.forEach(el => {
-        el.style.animation = 'none';
-        void el.offsetWidth;
-        el.style.animation = '';
-      });
-    }
-
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(screenId);
       target.classList.add('active');
       if (screenId === 'screen-intro') {
-        replayIntroDiagAnimations();
+        const introScreen = document.getElementById('screen-intro');
+        if (introScreen) introScreen.classList.remove('zooming-in');
       }
     }
 
