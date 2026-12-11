@@ -18,14 +18,16 @@
       box-sizing: border-box;
     }
 
-    body, html {
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
       height: 100%;
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
       color: var(--text-dark);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: hidden;
       background: #f5f3ef;
     }
 
@@ -95,12 +97,15 @@
     .screen {
       position: fixed;
       inset: 0;
+      width: 100%;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       opacity: 0;
       visibility: hidden;
+      overflow-x: hidden;
       transition: opacity 0.8s ease, visibility 0.8s ease;
     }
 
@@ -180,7 +185,7 @@
       padding: 18px 14px 8px;
     }
 
-    /* 二人の後ろで回転するリング（赤丸くらいの大きさ・枠線内） */
+    /* 二人の後ろで回転するリング */
     .intro-orbit-ring {
       position: absolute;
       top: 34%;
@@ -306,22 +311,39 @@
       word-break: break-all;
     }
 
+    /* スマホ表示：立ち絵を大きく、リングを立ち絵の後ろに自然配置 */
     @media (max-width: 760px) {
       .intro-collage-board {
-        grid-template-columns: 0.94fr 1.12fr 0.94fr;
+        grid-template-columns: 1.06fr 0.94fr 1.06fr;
       }
 
       .collage-col + .collage-col {
         border-left-width: 1.5px;
       }
 
-      .collage-col-mid {
-        padding: 18px 8px;
+      .standee-layer-box {
+        padding: 12px 2px 14px;
+      }
+
+      .intro-full-layer {
+        width: 124%;
+        max-width: 124%;
+        max-height: 78%;
       }
 
       .intro-orbit-ring {
-        top: 32%;
-        width: 96%;
+        top: 56%;
+        left: 50%;
+        width: 145%;
+        max-width: 240px;
+      }
+
+      .collage-col-mid {
+        padding: 14px 4px;
+      }
+
+      .center-painting-frame-btn {
+        max-height: 58vh;
       }
     }
 
@@ -724,6 +746,7 @@
       z-index: 30;
       background: #ece9e2;
       padding: 18px 24px;
+      overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: block;
@@ -1546,7 +1569,7 @@
       }
 
       #prev-img-btn {
-        margin-left: -8px;
+        margin-left: 0;
       }
 
       #next-img-btn {
