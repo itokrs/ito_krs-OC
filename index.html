@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ito_krs Deputy.OC</title>
+  <style>
+    :root {
+      --green-deep: #1a2920;
+      --green-antique: #26382d;
+      --green-mid: #4e7a5b;
+      --sunlight-cream: #faf6eb;
+      --antique-gold: #c9ae74;
+      --text-dark: #2c2620;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      color: var(--text-dark);
+      overflow: hidden;
+      background: #f5f3ef;
+    }
+
+    .soft-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: inset 0 0 80px rgba(40, 35, 28, 0.14);
+    }
+
+    .blackout-curtain {
+      position: fixed;
+      inset: 0;
+      background: #070a08;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+      transition: opacity 0.65s ease;
+    }
+
+    .blackout-curtain.dark {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 52;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 250, 232, 0.55) 55%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(1px);
+      animation: floatDust linear infinite;
+    }
+
+    @keyframes floatDust {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.88; }
+      75% { opacity: 0.75; }
+      100% { transform: translateY(-90px) translateX(35px) scale(1.15); opacity: 0; }
+    }
+
+    .tap-ripple {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%);
+      transform: translate(-50%, -50%) scale(0.3);
+      pointer-events: none;
+      z-index: 70;
+      animation: rippleExpand 0.65s ease-out forwards;
+    }
+
+    @keyframes rippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(6.5); opacity: 0; }
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #screen-loading {
+      background: linear-gradient(135deg, #eef6e6 0%, #bfd9c3 100%);
+      z-index: 100;
+    }
+
+    .loading-ornament {
+      font-size: 1.6rem;
+      color: #466650;
+      letter-spacing: 0.35em;
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    .loading-caption {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      letter-spacing: 0.28em;
+      color: var(--green-deep);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* タイトル画面 */
+    #screen-intro {
+      cursor: pointer;
+      z-index: 20;
+      background: #ffffff;
+    }
+
+    .intro-collage-board {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr 1fr;
+      overflow: hidden;
+      user-select: none;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+      transform-origin: center center;
+    }
+
+    #screen-intro.zooming-in .intro-collage-board {
+      transform: scale(2.85);
+      opacity: 0;
+    }
+
+    .collage-col {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .collage-col + .collage-col {
+      border-left: 2px solid #2b2623;
+    }
+
+    .standee-layer-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px 14px 8px;
+    }
+
+    /* 二人の後ろで回転するリング（赤丸くらいの大きさ・枠線内） */
+    .intro-orbit-ring {
+      position: absolute;
+      top: 34%;
+      left: 50%;
+      width: min(96%, 640px);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: center center;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.96;
+      animation: orbitRingSpin 28s linear infinite;
+    }
+
+    .intro-orbit-ring.reverse-spin {
+      animation: orbitRingSpinReverse 32s linear infinite;
+    }
+
+    @keyframes orbitRingSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes orbitRingSpinReverse {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(-360deg); }
+    }
+
+    .intro-full-layer.saku-diag {
+      transform: translate(-18px, -18px);
+    }
+
+    #screen-intro.active .intro-full-layer.saku-diag {
+      animation: sakuSlideUpLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sakuSlideUpLeft {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-18px, -18px); }
+    }
+
+    .intro-full-layer.ito-diag {
+      transform: translate(18px, -18px);
+    }
+
+    #screen-intro.active .intro-full-layer.ito-diag {
+      animation: itoSlideUpRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes itoSlideUpRight {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(18px, -18px); }
+    }
+
+    .intro-full-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 94%;
+      object-fit: contain;
+      object-position: center bottom;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* 真ん中：額縁（絵画1.jpg） */
+    .collage-col-mid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+    }
+
+    .center-painting-frame-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+
+    .center-painting-frame-btn:hover {
+      transform: scale(1.035) translateY(-4px);
+    }
+
+    .center-painting-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 14px 26px rgba(25, 22, 16, 0.22));
+      transition: filter 0.45s ease;
+    }
+
+    .center-painting-frame-btn:hover .center-painting-img {
+      filter: drop-shadow(0 20px 34px rgba(184, 152, 88, 0.34));
+    }
+
+    .missing-img-badge {
+      display: inline-block;
+      background: rgba(180, 35, 24, 0.9);
+      color: #fff;
+      font-family: sans-serif;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      z-index: 30;
+      pointer-events: none;
+      max-width: 90%;
+      word-break: break-all;
+    }
+
+    @media (max-width: 760px) {
+      .intro-collage-board {
+        grid-template-columns: 0.94fr 1.12fr 0.94fr;
+      }
+
+      .collage-col + .collage-col {
+        border-left-width: 1.5px;
+      }
+
+      .collage-col-mid {
+        padding: 18px 8px;
+      }
+
+      .intro-orbit-ring {
+        top: 32%;
+        width: 96%;
+      }
+    }
+
+    #screen-gallery {
+      z-index: 15;
+      background: linear-gradient(180deg, #faf8f4 0%, #efeae0 100%);
+      justify-content: space-between;
+      padding: 16px 0 18px;
+    }
+
+    .gallery-header {
+      text-align: center;
+      color: #2c2620;
+      z-index: 10;
+      padding: 6px 18px;
+      background: rgba(255, 253, 248, 0.88);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(40, 34, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gallery-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: normal;
+      letter-spacing: 0.24em;
+      color: #2c2620;
+    }
+
+    .gallery-mode-strip {
+      display: inline-flex;
+      align-items: baseline;
+      border-bottom: 1.5px solid #2c2824;
+      padding-bottom: 4px;
+      gap: 0;
+      user-select: none;
+    }
+
+    .gallery-mode-btn {
+      background: transparent;
+      border: none;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      letter-spacing: 0.14em;
+      color: #6b6359;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.25s ease, font-weight 0.2s ease;
+    }
+
+    .gallery-mode-btn:hover {
+      color: #24211e;
+    }
+
+    .gallery-mode-btn.active {
+      color: #24211e;
+      font-weight: 700;
+    }
+
+    .gallery-mode-pipe {
+      font-size: 0.9rem;
+      color: #2c2824;
+      font-weight: 500;
+      opacity: 0;
+      max-width: 0;
+      overflow: hidden;
+      transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      user-select: none;
+    }
+
+    .gallery-mode-pipe.visible {
+      opacity: 1;
+      max-width: 14px;
+    }
+
+    .gallery-scroll-area {
+      width: 100%;
+      height: 73vh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 6px 24px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .gallery-scroll-area::-webkit-scrollbar { height: 7px; }
+    .gallery-scroll-area::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.06); border-radius: 4px; }
+    .gallery-scroll-area::-webkit-scrollbar-thumb { background: rgba(184, 152, 88, 0.55); border-radius: 4px; }
+
+    .frames-wall {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0;
+      height: 100%;
+      min-width: max-content;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(34, 28, 22, 0.16);
+      border: 1px solid #d7cfc0;
+    }
+
+    .arch-bay {
+      position: relative;
+      width: 340px;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 24px 28px;
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(235, 230, 220, 0.24) 100%),
+        url("54ae67813f175570744272977b670b95.jpg");
+      background-size: 300% 100%;
+      background-repeat: no-repeat;
+    }
+
+    .arch-bay:nth-child(3n + 1) {
+      background-position: 16.66% center;
+    }
+
+    .arch-bay:nth-child(3n + 2) {
+      background-position: 50% center;
+    }
+
+    .arch-bay:nth-child(3n) {
+      background-position: 83.33% center;
+    }
+
+    .arch-bay::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 1px;
+      height: 100%;
+      background: rgba(155, 145, 130, 0.28);
+      pointer-events: none;
+    }
+
+    .arch-bay:last-child::after {
+      display: none;
+    }
+
+    .wall-stagger-item {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+
+    .frames-wall.cascade-in .wall-stagger-item {
+      animation: cascadeLeftToRight 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--stagger-index, 0) * 65ms);
+    }
+
+    @keyframes cascadeLeftToRight {
+      0% {
+        opacity: 0;
+        transform: translateX(-22px) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0);
+      }
+    }
+
+    .single-select-area {
+      width: 100%;
+      height: 73vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px;
+      z-index: 10;
+    }
+
+    .single-select-area.active {
+      display: flex;
+    }
+
+    .single-select-area.howa-enter {
+      animation: howaAppear 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes howaAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.975);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .single-stage-row {
+      width: 100%;
+      max-width: 720px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .single-frame-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .single-frame-card.card-howa {
+      animation: cardHowaSoft 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardHowaSoft {
+      0% {
+        opacity: 0.25;
+        transform: scale(0.97);
+        filter: blur(2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .single-frame-card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .single-frame-card .art-frame.size-tall {
+      width: min(290px, 62vw);
+      height: min(435px, 52vh);
+    }
+
+    .single-frame-card .nameplate {
+      margin-top: 16px;
+      min-width: 160px;
+      padding: 8px 24px;
+    }
+
+    .single-frame-card .nameplate-jp {
+      font-size: 1rem;
+    }
+
+    .single-frame-card .nameplate-en {
+      font-size: 0.72rem;
+    }
+
+    .single-select-hint {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      color: #6b5d47;
+    }
+
+    .frame-unit {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .frame-unit:hover {
+      transform: translateY(-6px) scale(1.03);
+      z-index: 15;
+    }
+
+    .art-frame {
+      position: relative;
+      background: #ebe6dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 8px 12px 24px rgba(45, 38, 30, 0.22), inset 0 0 12px rgba(0, 0, 0, 0.25);
+      transition: box-shadow 0.32s ease;
+    }
+
+    .frame-unit:hover .art-frame {
+      box-shadow: 10px 16px 32px rgba(184, 152, 88, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .custom-png-frame {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      overflow: visible;
+    }
+
+    .frame-unit:hover .custom-png-frame {
+      box-shadow: none !important;
+    }
+
+    .custom-png-frame img.custom-frame-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(6px 12px 18px rgba(25, 22, 18, 0.38));
+      transition: filter 0.32s ease;
+    }
+
+    .frame-unit:hover .custom-png-frame img.custom-frame-img {
+      filter: drop-shadow(8px 16px 24px rgba(25, 22, 18, 0.48));
+    }
+
+    .nameplate {
+      margin-top: 12px;
+      min-width: 126px;
+      padding: 6px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #fcf9f2 0%, #efe6d4 100%);
+      border: 1.5px solid #bfa163;
+      outline: 1px solid rgba(191, 161, 99, 0.45);
+      outline-offset: -4px;
+      border-radius: 2px;
+      box-shadow: 0 3px 8px rgba(45, 38, 30, 0.16);
+      position: relative;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .nameplate::before,
+    .nameplate::after {
+      content: "•";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.65rem;
+      color: #a8894c;
+    }
+    .nameplate::before { left: 6px; }
+    .nameplate::after { right: 6px; }
+
+    .nameplate-jp {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: bold;
+      letter-spacing: 0.14em;
+      color: #2c241b;
+    }
+
+    .nameplate-en {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: #85704d;
+      margin-top: 1px;
+    }
+
+    .frame-unit:hover .nameplate {
+      background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+      box-shadow: 0 5px 12px rgba(184, 152, 88, 0.3);
+    }
+
+    .size-tall { width: 205px; height: 310px; border-radius: 3px; }
+
+    .back-to-intro-btn {
+      background: #ffffff;
+      color: #3d3326;
+      border: 1px solid #bfa163;
+      padding: 7px 24px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(45, 38, 30, 0.1);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .back-to-intro-btn:hover {
+      background: #f7f1e3;
+      transform: translateY(-1px);
+    }
+
+    #screen-specimen {
+      z-index: 30;
+      background: #ece9e2;
+      padding: 18px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: block;
+    }
+
+    .specimen-topbar {
+      width: 100%;
+      max-width: 1260px;
+      margin: 4px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .specimen-nav-btn {
+      background: #ffffff;
+      color: #3a3228;
+      border: 1px solid #bfa163;
+      padding: 5px 16px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .specimen-nav-btn:hover {
+      background: #f6efe0;
+      transform: translateY(-1px);
+    }
+
+    .slide-sheet {
+      width: 100%;
+      max-width: 1260px;
+      margin: 4px auto 12px;
+      background: #ffffff;
+      box-shadow: 0 16px 44px rgba(30, 26, 20, 0.16);
+      border: 1px solid #ded8cc;
+      padding: 28px 34px;
+      display: grid;
+      grid-template-columns: 1.06fr 1.02fr 1.12fr;
+      gap: 38px;
+      align-items: center;
+      position: relative;
+    }
+
+    .slide-col-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 500px;
+      z-index: 2;
+      min-width: 0;
+    }
+
+    .slide-char-name {
+      margin: 0;
+      font-size: 2.05rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #24211e;
+    }
+
+    .slide-sub-role {
+      font-size: 0.9rem;
+      color: #5a544e;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .accordion-tab-strip {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+      border-bottom: 1.5px solid #2c2824;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .accordion-tab-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .acc-tab-item {
+      background: transparent;
+      border: none;
+      border-right: 1.5px solid #2c2824;
+      padding: 0 8px;
+      font-family: inherit;
+      color: #6b6359;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      transition: color 0.25s ease, padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .acc-tab-item:first-child {
+      padding-left: 2px;
+    }
+
+    .acc-tab-item:last-child {
+      border-right: none;
+      padding-right: 2px;
+    }
+
+    .acc-tab-item:hover {
+      color: #24211e;
+    }
+
+    .acc-tab-num {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: font-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), font-weight 0.2s ease, color 0.25s ease;
+    }
+
+    .acc-tab-title {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      vertical-align: bottom;
+      font-size: 0.93rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #24211e;
+      transition:
+        max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+    }
+
+    .acc-tab-item.active {
+      color: #24211e;
+      padding-left: 9px;
+      padding-right: 9px;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    .acc-tab-item.active:first-child {
+      padding-left: 2px;
+    }
+
+    .acc-tab-item.active:last-child {
+      padding-right: 2px;
+    }
+
+    .acc-tab-item.active .acc-tab-num {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #24211e;
+    }
+
+    .acc-tab-item.active .acc-tab-title {
+      max-width: 280px;
+      opacity: 1;
+    }
+
+    .left-tab-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 6px;
+      transition: opacity 0.26s ease, transform 0.26s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .left-tab-panel.is-fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .left-tab-panel::-webkit-scrollbar { width: 5px; }
+    .left-tab-panel::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 3px; }
+    .left-tab-panel::-webkit-scrollbar-thumb { background: rgba(160, 138, 92, 0.45); border-radius: 3px; }
+
+    .slide-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      color: #2c2824;
+    }
+
+    .slide-data-table th {
+      text-align: left;
+      width: fit-content;
+      padding: 5px 1em 5px 0;
+      font-weight: 500;
+      color: #4f4943;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .slide-data-table td {
+      padding: 5px 0;
+      color: #24211e;
+      white-space: pre-line;
+    }
+
+    .intro-story-text {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.68;
+      letter-spacing: 0.01em;
+      color: #2c2824;
+      white-space: pre-line;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .p03-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding-bottom: 10px;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: #2c2824;
+    }
+
+    .p03-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .p03-heading {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #24211e;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+      margin-bottom: 2px;
+    }
+
+    .p03-heading.plain-bold {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .p03-tags {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a4136;
+      background: #f7f4ed;
+      border-left: 2.5px solid #bfa163;
+      padding: 4px 8px;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .p03-lines {
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .p03-pair-list {
+      display: table;
+      border-collapse: collapse;
+    }
+
+    .p03-pair-row {
+      display: table-row;
+    }
+
+    .p03-pair-label {
+      display: table-cell;
+      font-weight: 600;
+      color: #3a3228;
+      white-space: nowrap;
+      padding-right: 1em;
+      padding-bottom: 7px;
+      vertical-align: top;
+    }
+
+    .p03-pair-desc {
+      display: table-cell;
+      white-space: pre-line;
+      color: #2c2824;
+      padding-bottom: 7px;
+      vertical-align: top;
+    }
+
+    .p03-pair-row:last-child .p03-pair-label,
+    .p03-pair-row:last-child .p03-pair-desc {
+      padding-bottom: 0;
+    }
+
+    .slide-col-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      height: 500px;
+      min-width: 0;
+      user-select: none;
+    }
+
+    .carousel-stage-row {
+      width: 100%;
+      flex: 1;
+      min-height: 260px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .arrow-nav-btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: #3a3228;
+      border: 1px solid #d8cfc0;
+      width: 30px;
+      height: 44px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 20;
+      transition: background 0.2s, transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .arrow-nav-btn:hover {
+      background: #f3ece0;
+      transform: scale(1.06);
+    }
+
+    #prev-img-btn {
+      margin-left: -24px;
+    }
+
+    #next-img-btn {
+      margin-right: 0;
+    }
+
+    .reveal-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .stage-canvas {
+      position: relative;
+      height: 98%;
+      max-width: 100%;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .persistent-decor {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      display: none;
+    }
+
+    .stage-canvas.show-chara1-decor .persistent-decor.decor-chara1,
+    .stage-canvas.show-chara2-decor .persistent-decor.decor-chara2 {
+      display: block;
+    }
+
+    .persistent-lantern {
+      top: -17%;
+      right: -31%;
+      width: 76%;
+      height: 82%;
+      object-fit: contain;
+      object-position: top right;
+      z-index: 6;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+    }
+
+    .persistent-chess {
+      top: 26%;
+      left: -14%;
+      width: 28%;
+      height: 24%;
+      object-fit: contain;
+      object-position: center left;
+      z-index: 4;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.22));
+    }
+
+    .persistent-cat {
+      bottom: -4%;
+      left: -17%;
+      width: 52%;
+      height: 35%;
+      object-fit: contain;
+      object-position: bottom left;
+      z-index: 5;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.26));
+    }
+
+    .persistent-clock2 {
+      top: -9%;
+      right: -24%;
+      width: 52%;
+      height: 56%;
+      object-fit: contain;
+      object-position: top right;
+      z-index: 6;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+    }
+
+    .persistent-chess2 {
+      top: 24%;
+      left: -17%;
+      width: 38%;
+      height: 34%;
+      object-fit: contain;
+      object-position: center left;
+      z-index: 4;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.22));
+    }
+
+    .persistent-book2 {
+      bottom: -4%;
+      left: -17%;
+      width: 52%;
+      height: 35%;
+      object-fit: contain;
+      object-position: bottom left;
+      z-index: 5;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.26));
+    }
+
+    .layer-silhouette {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 1;
+      transform: translate(0, 0);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .layer-full {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 1;
+      transform: translate(18px, -18px);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16));
+      z-index: 3;
+    }
+
+    .reveal-stage.animating .layer-full,
+    .reveal-stage.animating .scattered-full-group {
+      animation: fullDiagonalHyunUpRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fullDiagonalHyunUpRight {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(18px, -18px);
+      }
+    }
+
+    .scattered-layer-group {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scattered-sil-group {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .scattered-full-group {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      transform: translate(18px, -18px);
+    }
+
+    .scatter-item {
+      position: absolute;
+      object-fit: contain;
+    }
+
+    .scatter-item.pos-1 {
+      width: 58%;
+      height: 52%;
+      top: 3%;
+      left: 10%;
+      z-index: 1;
+    }
+
+    .scatter-item.pos-2 {
+      width: 56%;
+      height: 52%;
+      top: 28%;
+      right: 3%;
+      z-index: 2;
+    }
+
+    .scatter-item.pos-3 {
+      width: 60%;
+      height: 52%;
+      bottom: 2%;
+      left: 6%;
+      z-index: 3;
+    }
+
+    .scattered-full-group .scatter-item {
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    }
+
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding-top: 8px;
+      min-height: 24px;
+      z-index: 6;
+    }
+
+    .dot-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #8a7554;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot-indicator:hover {
+      transform: scale(1.2);
+      background: rgba(138, 117, 84, 0.35);
+    }
+
+    .dot-indicator.active {
+      background: #2b3d32;
+      border-color: #2b3d32;
+      transform: scale(1.15);
+    }
+
+    .slide-col-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      height: 500px;
+      z-index: 2;
+      min-width: 0;
+    }
+
+    .prompt-block {
+      background: #faf8f4;
+      border: 1px solid #e5dfd3;
+      border-radius: 4px;
+      padding: 9px 12px;
+    }
+
+    .prompt-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .prompt-block-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2c2824;
+      letter-spacing: 0.08em;
+    }
+
+    .copy-mini-btn {
+      background: #2b3d32;
+      color: #faf6eb;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-mini-btn:hover {
+      background: #3d5647;
+    }
+
+    .copy-mini-btn.copied {
+      background: #9c7a3c;
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      height: 68px;
+      border: 1px solid #e2dbd0;
+      background: #ffffff;
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.72rem;
+      line-height: 1.42;
+      color: #3a342e;
+      resize: none;
+      outline: none;
+    }
+
+    .prompt-block-outfit2 .prompt-textarea {
+      height: 92px;
+    }
+
+    .slide-quote-box {
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      line-height: 1.72;
+      color: #2c2824;
+      letter-spacing: 0.05em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .quote-stair-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .quote-step-line {
+      display: block;
+      padding-left: calc(var(--step, 0) * 1.4em);
+      white-space: pre;
+    }
+
+    .return-shelf-btn {
+      width: 100%;
+      padding: 9px 14px;
+      background: #f5f1e8;
+      color: #2c2620;
+      border: 1px solid #bfa163;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .return-shelf-btn:hover {
+      background: #ebe2cf;
+    }
+
+    @media (max-width: 960px) {
+      #screen-specimen {
+        padding: 8px;
+      }
+
+      .slide-sheet {
+        grid-template-columns: 1fr;
+        padding: 16px 12px;
+        gap: 16px;
+        margin: 4px auto 16px;
+        border-radius: 6px;
+      }
+
+      .slide-col-left,
+      .slide-col-center,
+      .slide-col-right {
+        height: auto;
+        min-height: 0;
+        width: 100%;
+      }
+
+      .slide-char-name {
+        font-size: 1.65rem;
+      }
+
+      .slide-sub-role {
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+      }
+
+      .acc-tab-item {
+        padding: 0 7px;
+      }
+
+      .acc-tab-num {
+        font-size: 0.86rem;
+      }
+
+      .acc-tab-title {
+        font-size: 0.86rem;
+      }
+
+      .acc-tab-item.active .acc-tab-num {
+        font-size: 0.95rem;
+      }
+
+      .acc-tab-item.active .acc-tab-title {
+        max-width: 190px;
+      }
+
+      .left-tab-panel {
+        max-height: 290px;
+        padding-right: 4px;
+      }
+
+      .intro-story-text,
+      .p03-wrapper {
+        font-size: 0.8rem;
+        line-height: 1.65;
+      }
+
+      .carousel-stage-row {
+        height: 460px;
+        min-height: 460px;
+        flex: none;
+        gap: 8px;
+      }
+
+      .reveal-stage {
+        height: 460px;
+        min-height: 460px;
+      }
+
+      .stage-canvas {
+        height: 98%;
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 3 / 4;
+      }
+
+      .persistent-lantern {
+        top: -15%;
+        right: -25%;
+        width: 72%;
+        height: 78%;
+      }
+
+      .persistent-chess {
+        top: 26%;
+        left: -11%;
+        width: 26%;
+        height: 22%;
+      }
+
+      .persistent-cat {
+        bottom: -4%;
+        left: -14%;
+        width: 48%;
+        height: 33%;
+      }
+
+      .persistent-clock2 {
+        top: -8%;
+        right: -21%;
+        width: 48%;
+        height: 52%;
+      }
+
+      .persistent-chess2 {
+        top: 24%;
+        left: -14%;
+        width: 35%;
+        height: 31%;
+      }
+
+      .persistent-book2 {
+        bottom: -4%;
+        left: -14%;
+        width: 48%;
+        height: 33%;
+      }
+
+      .arrow-nav-btn {
+        width: 26px;
+        height: 42px;
+        font-size: 1.05rem;
+      }
+
+      #prev-img-btn {
+        margin-left: -8px;
+      }
+
+      #next-img-btn {
+        margin-right: 0;
+      }
+
+      .slide-col-right {
+        gap: 12px;
+      }
+
+      .prompt-textarea {
+        height: 68px;
+        font-size: 0.72rem;
+      }
+
+      .prompt-block-outfit2 .prompt-textarea {
+        height: 96px;
+      }
+
+      .return-shelf-btn {
+        padding: 11px 14px;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gallery-header h2 {
+        font-size: 0.86rem;
+        letter-spacing: 0.14em;
+      }
+
+      .gallery-mode-btn {
+        font-size: 0.82rem;
+        padding: 0 7px;
+      }
+
+      .gallery-scroll-area {
+        padding: 10px 14px;
+        height: 70vh;
+      }
+
+      .arch-bay {
+        width: 270px;
+        padding: 38px 16px 24px;
+      }
+
+      .single-select-area {
+        height: 70vh;
+      }
+
+      .size-tall { width: 175px; height: 265px; }
+
+      .carousel-stage-row,
+      .reveal-stage {
+        height: 410px;
+        min-height: 410px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="soft-vignette"></div>
+  <div class="blackout-curtain" id="blackout-curtain"></div>
+  <div class="floating-particles" id="particles-container"></div>
+
+  <div id="screen-loading" class="screen active">
+    <div class="loading-ornament">❦ ✦ ❦</div>
+    <div class="loading-caption">OPENING ANTIQUE ARCHIVE...</div>
+  </div>
+
+  <!-- タイトル画面 -->
+  <div id="screen-intro" class="screen" onclick="handleIntroTap(event)">
+    <div class="intro-collage-board">
+
+      <!-- 左：朔立ち絵（後ろで回転する丸1＋立ち絵） -->
+      <div class="collage-col">
+        <div class="standee-layer-box">
+          <img class="intro-orbit-ring" data-src="丸1.png" alt="" aria-hidden="true">
+          <img class="intro-full-layer saku-diag" data-src="朔立ち絵2.png" alt="黒瀬 朔 立ち絵">
+        </div>
+      </div>
+
+      <!-- 真ん中：額縁（絵画1.jpg）をタップで近づきながらギャラリーへ -->
+      <div class="collage-col collage-col-mid">
+        <button
+          type="button"
+          class="center-painting-frame-btn"
+          aria-label="額縁に近づいてギャラリーを開く"
+          onclick="handleFrameZoomTap(event)"
+        >
+          <img class="center-painting-img" data-src="絵画1.jpg" alt="中央の額縁">
+        </button>
+      </div>
+
+      <!-- 右：依都立ち絵（後ろで回転する丸1＋立ち絵） -->
+      <div class="collage-col">
+        <div class="standee-layer-box">
+          <img class="intro-orbit-ring reverse-spin" data-src="丸1.png" alt="" aria-hidden="true">
+          <img class="intro-full-layer ito-diag" data-src="いと立ち絵2.png" alt="黒瀬 依都 立ち絵">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 額縁ギャラリー画面 -->
+  <div id="screen-gallery" class="screen">
+    <div class="gallery-header">
+      <h2>額縁に触れ、そこに刻まれた記録をひらく</h2>
+      <div class="gallery-mode-strip" role="tablist" aria-label="表示モード切替">
+        <span class="gallery-mode-pipe" id="pipe-before-select">|</span>
+        <button class="gallery-mode-btn" id="mode-btn-select" type="button" onclick="switchGalleryMode('select')">作品選択</button>
+        <span class="gallery-mode-pipe" id="pipe-between-modes">|</span>
+        <button class="gallery-mode-btn active" id="mode-btn-list" type="button" onclick="switchGalleryMode('list')">作品一覧</button>
+        <span class="gallery-mode-pipe visible" id="pipe-after-list">|</span>
+      </div>
+    </div>
+
+    <div class="gallery-scroll-area" id="gallery-scroll">
+      <div class="frames-wall" id="frames-wall">
+
+        <div class="arch-bay wall-stagger-item">
+          <div class="frame-unit" onclick="openCharacterSpecimen('chara1')">
+            <div class="art-frame size-tall custom-png-frame">
+              <img class="custom-frame-img" src="chara1-frame.png" alt="黒瀬 依都">
+            </div>
+            <div class="nameplate">
+              <span class="nameplate-jp">黒瀬 依都</span>
+              <span class="nameplate-en">ITO KUROSE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-bay wall-stagger-item">
+          <div class="frame-unit" onclick="openCharacterSpecimen('chara2')">
+            <div class="art-frame size-tall custom-png-frame">
+              <img class="custom-frame-img" src="kurose reonn.png" alt="黒瀬 朔">
+            </div>
+            <div class="nameplate">
+              <span class="nameplate-jp">黒瀬 朔</span>
+              <span class="nameplate-en">SAKU KUROSE</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="single-select-area" id="single-select-area">
+      <div class="single-stage-row">
+        <button class="arrow-nav-btn" type="button" onclick="setSingleCharacterIndex(singleSelectIndex - 1, true)" title="前の作品">&lt;</button>
+        <div class="single-frame-card" id="single-frame-card" onclick="openSelectedSingleCharacter()"></div>
+        <button class="arrow-nav-btn" type="button" onclick="setSingleCharacterIndex(singleSelectIndex + 1, true)" title="次の作品">&gt;</button>
+      </div>
+      <div class="carousel-dots" id="single-select-dots"></div>
+      <div class="single-select-hint">額縁をタップして記録を開く</div>
+    </div>
+
+    <button class="back-to-intro-btn" onclick="backToIntro()">Return to title</button>
+  </div>
+
+  <!-- キャラクタープロフィール画面 -->
+  <div id="screen-specimen" class="screen">
+    <div class="specimen-topbar">
+      <button class="specimen-nav-btn" type="button" onclick="switchSpecimenCharacter(-1)">&lt; 前の作品</button>
+      <button class="specimen-nav-btn" type="button" onclick="switchSpecimenCharacter(1)">次の作品 &gt;</button>
+    </div>
+
+    <div class="slide-sheet">
+
+      <div class="slide-col-left">
+        <h2 class="slide-char-name" id="slide-name">No.01 黒瀬 依都</h2>
+        <div class="slide-sub-role" id="slide-role">代理/黒瀬家の長女</div>
+
+        <div class="accordion-tab-strip" id="accordion-tab-strip"></div>
+
+        <div class="left-tab-panel" id="left-tab-panel"></div>
+      </div>
+
+      <div class="slide-col-center">
+        <div class="carousel-stage-row">
+          <button class="arrow-nav-btn" id="prev-img-btn" onclick="changeCharacterImage(-1)" title="前の画像">&lt;</button>
+          <div class="reveal-stage" id="reveal-stage" onclick="handleStageClick()">
+            <div class="stage-canvas show-chara1-decor" id="stage-canvas">
+              <img class="persistent-decor persistent-lantern decor-chara1" id="persistent-lantern-img" src="lantern1.png" alt="ランタン装飾">
+              <img class="persistent-decor persistent-chess decor-chara1" id="persistent-chess-img" src="chess1.png" alt="チェス装飾">
+              <img class="persistent-decor persistent-cat decor-chara1" id="persistent-cat-img" src="cat1.png" alt="猫装飾">
+
+              <img class="persistent-decor persistent-clock2 decor-chara2" id="persistent-clock-img" src="clock1.png" alt="時計装飾">
+              <img class="persistent-decor persistent-chess2 decor-chara2" id="persistent-chess2-img" src="chess2.png" alt="チェス2装飾">
+              <img class="persistent-decor persistent-book2 decor-chara2" id="persistent-book-img" src="book1.png" alt="本装飾">
+
+              <img class="layer-silhouette" id="spec-silhouette-img" src="" alt="シルエット">
+              <img class="layer-full" id="spec-full-img" src="" alt="キャラクター画像">
+              <div class="scattered-layer-group" id="scattered-layer-group" style="display: none;">
+                <div class="scattered-sil-group" id="scattered-sil-group"></div>
+                <div class="scattered-full-group" id="scattered-full-group"></div>
+              </div>
+            </div>
+          </div>
+          <button class="arrow-nav-btn" id="next-img-btn" onclick="changeCharacterImage(1)" title="次の画像">&gt;</button>
+        </div>
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+
+      <div class="slide-col-right">
+        <div class="prompt-block">
+          <div class="prompt-block-top">
+            <span class="prompt-block-title">外見</span>
+            <button class="copy-mini-btn" id="copy-app-btn" onclick="copyById('spec-appearance-prompt', 'copy-app-btn')">COPY</button>
+          </div>
+          <textarea class="prompt-textarea" id="spec-appearance-prompt" readonly></textarea>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-top">
+            <span class="prompt-block-title">服装01</span>
+            <button class="copy-mini-btn" id="copy-out-btn" onclick="copyById('spec-outfit-prompt', 'copy-out-btn')">COPY</button>
+          </div>
+          <textarea class="prompt-textarea" id="spec-outfit-prompt" readonly></textarea>
+        </div>
+
+        <div class="prompt-block prompt-block-outfit2" id="outfit2-prompt-block" style="display: none;">
+          <div class="prompt-block-top">
+            <span class="prompt-block-title">服装02</span>
+            <button class="copy-mini-btn" id="copy-out2-btn" onclick="copyById('spec-outfit2-prompt', 'copy-out2-btn')">COPY</button>
+          </div>
+          <textarea class="prompt-textarea" id="spec-outfit2-prompt" readonly></textarea>
+        </div>
+
+        <div class="slide-quote-box" id="slide-quote"></div>
+
+        <button class="return-shelf-btn" onclick="goToGallery()">return</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let isTransitioning = false;
+    let currentCharId = null;
+    let currentTabKey = '01';
+    let currentImageIndex = 0;
+    let tabFadeTimer = null;
+    let currentGalleryMode = 'list';
+    let singleSelectIndex = 0;
+
+    function applyImageWithExtFallback(imgEl, primarySrc) {
+      if (!imgEl || !primarySrc) return;
+      const dotIdx = primarySrc.lastIndexOf('.');
+      const base = dotIdx > -1 ? primarySrc.slice(0, dotIdx) : primarySrc;
+      const ext = dotIdx > -1 ? primarySrc.slice(dotIdx) : '.png';
+
+      const candidates = [
+        primarySrc,
+        `${base}.png`,
+        `${base}.jpg`,
+        `${base}.jpeg`,
+        `${base}.webp`,
+        `${base}${ext}`
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+      let attempt = 0;
+      imgEl.onerror = () => {
+        attempt += 1;
+        if (attempt < candidates.length) {
+          imgEl.src = candidates[attempt];
+        } else {
+          if (imgEl.closest('#screen-intro')) {
+            imgEl.style.display = 'none';
+            if (!imgEl.parentNode.querySelector('.missing-img-badge')) {
+              const badge = document.createElement('span');
+              badge.className = 'missing-img-badge';
+              badge.textContent = `未検出: ${primarySrc}`;
+              imgEl.parentNode.appendChild(badge);
+            }
+          }
+        }
+      };
+
+      imgEl.src = candidates[0];
+    }
+
+    function initIntroImagesWithFallback() {
+      const imgs = document.querySelectorAll('#screen-intro img[data-src]');
+      imgs.forEach(img => {
+        const primary = img.getAttribute('data-src');
+        applyImageWithExtFallback(img, primary);
+      });
+    }
+    initIntroImagesWithFallback();
+
+    function toHalfWidthBrackets(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/「/g, '｢')
+        .replace(/」/g, '｣')
+        .replace(/（/g, '(')
+        .replace(/）/g, ')');
+    }
+
+    function formatSinglePeriodTabTitle(key, rawTitle) {
+      const cleaned = toHalfWidthBrackets(rawTitle || '')
+        .replace(/^[.,、。・:：/／\s]+/, '')
+        .trim();
+      return `${key}. ${cleaned}`;
+    }
+
+    function renderQuoteStaircase(quoteText) {
+      const box = document.getElementById('slide-quote');
+      if (!box) return;
+      const lines = toHalfWidthBrackets(quoteText || '').split('\n');
+      const innerHtml = lines
+        .map((line, idx) => `<span class="quote-step-line" style="--step:${idx};">${line}</span>`)
+        .join('');
+      box.innerHTML = `<div class="quote-stair-inner">${innerHtml}</div>`;
+    }
+
+    function syncRightThirdSlot(charData) {
+      const outfit2Block = document.getElementById('outfit2-prompt-block');
+      const outfit2Textarea = document.getElementById('spec-outfit2-prompt');
+      const quoteBox = document.getElementById('slide-quote');
+
+      if (charData.outfit2Prompt) {
+        if (outfit2Textarea) outfit2Textarea.value = charData.outfit2Prompt;
+        if (outfit2Block) outfit2Block.style.display = 'block';
+        if (quoteBox) {
+          quoteBox.style.display = 'none';
+          quoteBox.innerHTML = '';
+        }
+      } else {
+        if (outfit2Block) outfit2Block.style.display = 'none';
+        if (outfit2Textarea) outfit2Textarea.value = '';
+        if (quoteBox) {
+          quoteBox.style.display = 'flex';
+          renderQuoteStaircase(charData.quote);
+        }
+      }
+    }
+
+    function assignWallStaggerIndices() {
+      const items = document.querySelectorAll('#frames-wall .wall-stagger-item');
+      items.forEach((el, idx) => {
+        el.style.setProperty('--stagger-index', idx);
+      });
+    }
+    assignWallStaggerIndices();
+
+    function triggerWallCascadeAnimation() {
+      const wall = document.getElementById('frames-wall');
+      if (!wall) return;
+      wall.classList.remove('cascade-in');
+      void wall.offsetWidth;
+      wall.classList.add('cascade-in');
+    }
+
+    function triggerSingleHowaAnimation() {
+      const area = document.getElementById('single-select-area');
+      if (!area) return;
+      area.classList.remove('howa-enter');
+      void area.offsetWidth;
+      area.classList.add('howa-enter');
+    }
+
+    function createFloatingParticles() {
+      const container = document.getElementById('particles-container');
+      const particleCount = 32;
+      for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particle');
+        const size = Math.random() * 12 + 4;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.top = `${Math.random() * 100}%`;
+        const duration = Math.random() * 7 + 6;
+        const delay = Math.random() * 6;
+        p.style.animationDuration = `${duration}s`;
+        p.style.animationDelay = `${delay}s`;
+        container.appendChild(p);
+      }
+    }
+    createFloatingParticles();
+
+    function replayIntroDiagAnimations() {
+      const introScreen = document.getElementById('screen-intro');
+      if (introScreen) {
+        introScreen.classList.remove('zooming-in');
+      }
+      const animTargets = document.querySelectorAll(
+        '.intro-full-layer.saku-diag, .intro-full-layer.ito-diag'
+      );
+      animTargets.forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      target.classList.add('active');
+      if (screenId === 'screen-intro') {
+        replayIntroDiagAnimations();
+      }
+    }
+
+    setTimeout(() => {
+      showScreen('screen-intro');
+    }, 1500);
+
+    function startZoomIntoGallery(event, focusCenterFrame = false) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      const clientX = event && typeof event.clientX === 'number' ? event.clientX : window.innerWidth / 2;
+      const clientY = event && typeof event.clientY === 'number' ? event.clientY : window.innerHeight / 2;
+
+      const ripple = document.createElement('div');
+      ripple.classList.add('tap-ripple');
+      ripple.style.left = `${clientX}px`;
+      ripple.style.top = `${clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+
+      const introScreen = document.getElementById('screen-intro');
+      const board = introScreen ? introScreen.querySelector('.intro-collage-board') : null;
+      if (board) {
+        if (focusCenterFrame) {
+          board.style.transformOrigin = '50% 50%';
+        } else {
+          const rect = board.getBoundingClientRect();
+          const ox = rect.width > 0 ? ((clientX - rect.left) / rect.width) * 100 : 50;
+          const oy = rect.height > 0 ? ((clientY - rect.top) / rect.height) * 100 : 50;
+          board.style.transformOrigin = `${ox}% ${oy}%`;
+        }
+      }
+
+      if (introScreen) {
+        introScreen.classList.add('zooming-in');
+      }
+
+      const curtain = document.getElementById('blackout-curtain');
+      setTimeout(() => {
+        curtain.classList.add('dark');
+      }, 220);
+
+      setTimeout(() => {
+        showScreen('screen-gallery');
+        if (board) {
+          board.style.transformOrigin = 'center center';
+        }
+        if (currentGalleryMode === 'list') {
+          triggerWallCascadeAnimation();
+        } else {
+          triggerSingleHowaAnimation();
+        }
+        setTimeout(() => {
+          curtain.classList.remove('dark');
+          if (introScreen) {
+            introScreen.classList.remove('zooming-in');
+          }
+          isTransitioning = false;
+        }, 260);
+      }, 780);
+    }
+
+    function handleFrameZoomTap(event) {
+      if (event) event.stopPropagation();
+      startZoomIntoGallery(event, true);
+    }
+
+    function handleIntroTap(event) {
+      startZoomIntoGallery(event, false);
+    }
+
+    function goToGallery() {
+      showScreen('screen-gallery');
+      if (currentGalleryMode === 'list') {
+        triggerWallCascadeAnimation();
+      } else {
+        triggerSingleHowaAnimation();
+      }
+    }
+
+    function backToIntro() { showScreen('screen-intro'); }
+
+    const scrollArea = document.getElementById('gallery-scroll');
+    scrollArea.addEventListener('wheel', (e) => {
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+        scrollArea.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    const galleryItemsMeta = [
+      {
+        id: 'chara1',
+        jp: '黒瀬 依都',
+        en: 'ITO KUROSE',
+        frameClass: 'size-tall custom-png-frame',
+        imgHtml: `<img class="custom-frame-img" src="chara1-frame.png" alt="黒瀬 依都">`
+      },
+      {
+        id: 'chara2',
+        jp: '黒瀬 朔',
+        en: 'SAKU KUROSE',
+        frameClass: 'size-tall custom-png-frame',
+        imgHtml: `<img class="custom-frame-img" src="kurose reonn.png" alt="黒瀬 朔">`
+      }
+    ];
+
+    function renderSingleSelectView(animateCard = false) {
+      const item = galleryItemsMeta[singleSelectIndex] || galleryItemsMeta[0];
+      const card = document.getElementById('single-frame-card');
+      card.innerHTML = `
+        <div class="art-frame ${item.frameClass}">
+          ${item.imgHtml}
+        </div>
+        <div class="nameplate">
+          <span class="nameplate-jp">${item.jp}</span>
+          <span class="nameplate-en">${item.en}</span>
+        </div>
+      `;
+
+      if (animateCard) {
+        card.classList.remove('card-howa');
+        void card.offsetWidth;
+        card.classList.add('card-howa');
+      }
+
+      const dotsContainer = document.getElementById('single-select-dots');
+      dotsContainer.innerHTML = galleryItemsMeta
+        .map((meta, idx) => `
+          <button class="dot-indicator ${idx === singleSelectIndex ? 'active' : ''}" type="button" title="${meta.jp}" onclick="setSingleCharacterIndex(${idx}, true)"></button>
+        `)
+        .join('');
+    }
+
+    function setSingleCharacterIndex(idx, animateCard = false) {
+      const total = galleryItemsMeta.length;
+      singleSelectIndex = ((idx % total) + total) % total;
+      renderSingleSelectView(animateCard);
+    }
+
+    function openSelectedSingleCharacter() {
+      const item = galleryItemsMeta[singleSelectIndex];
+      if (item) {
+        openCharacterSpecimen(item.id);
+      }
+    }
+
+    function switchGalleryMode(mode) {
+      if (currentGalleryMode === mode) return;
+      currentGalleryMode = mode;
+
+      const btnSelect = document.getElementById('mode-btn-select');
+      const btnList = document.getElementById('mode-btn-list');
+      const pipeBefore = document.getElementById('pipe-before-select');
+      const pipeBetween = document.getElementById('pipe-between-modes');
+      const pipeAfter = document.getElementById('pipe-after-list');
+      const listArea = document.getElementById('gallery-scroll');
+      const singleArea = document.getElementById('single-select-area');
+
+      if (mode === 'select') {
+        btnSelect.classList.add('active');
+        btnList.classList.remove('active');
+        pipeBefore.classList.add('visible');
+        pipeBetween.classList.add('visible');
+        pipeAfter.classList.remove('visible');
+
+        listArea.style.display = 'none';
+        singleArea.classList.add('active');
+        renderSingleSelectView(false);
+        triggerSingleHowaAnimation();
+      } else {
+        btnList.classList.add('active');
+        btnSelect.classList.remove('active');
+        pipeBefore.classList.remove('visible');
+        pipeBetween.classList.add('visible');
+        pipeAfter.classList.add('visible');
+
+        singleArea.classList.remove('active');
+        singleArea.classList.remove('howa-enter');
+        listArea.style.display = 'flex';
+        listArea.scrollLeft = 0;
+        triggerWallCascadeAnimation();
+      }
+    }
+
+    const characters = {
+      chara1: {
+        name: "No.01 黒瀬 依都",
+        role: "代理/黒瀬家の長女",
+        tabs: {
+          "01": {
+            title: "CHARACTER DATA",
+            type: "table",
+            rows: [
+              ["名前", "くろせ いと"],
+              ["出身", "日本"],
+              ["性別", "女"],
+              ["年齢", "18"],
+              ["身長", "160cm"],
+              ["誕生日", "12月14日"],
+              ["血液型", "B型"],
+              ["家柄", "黒瀬家 兄.母.父がいる"],
+              ["一人称", "私"],
+              ["二人称", "君 ○○さん / あんた 呼び捨て"]
+            ]
+          },
+          "02": {
+            title: "CHARACTER INTRODUCTION",
+            type: "text",
+            text: `気だるげな雰囲気の裏に、確かな頭の回転の速さと芯の強さを秘めた、自由奔放な少女。
+
+日本生まれ、日本育ちの18歳。
+
+マイペースで自由奔放。
+面倒なことや無意味なことを嫌い
+自分のペースを崩さず
+飾らない自然体な姿勢を大切にしている。
+
+思ったことは率直に口にするタイプで、
+時には素っ気なく少しぶっきらぼうな態度を
+見せることもある。
+一方で、理不尽なことや納得できないことには
+はっきりと意見を示す
+自分なりの考えと芯の強さを持っている。
+
+学業成績は学年でもトップクラス。
+頭の回転が速く
+状況判断や情報整理にも長けており、
+物事を効率よく進めることを得意としている。
+
+しかし、運動はかなり苦手で、意外と不器用な一面も。
+朝にも弱く、普段の落ち着いた様子からは
+想像できないほど
+眠そうで反応が鈍くなることがある。
+
+普段は淡々としていて
+感情を大きく表に出すことは少ないが、
+心を許した相手や親しい友人の前では
+ふっと警戒心が薄れる。
+冗談を言い合ったり、くだらないことで笑ったりと
+気の置けない相手には年相応の無邪気さを見せる。
+
+また、素っ気ない態度とは裏腹に
+困っている人を放っておけない
+面倒見のよさや
+相手のことをさりげなく気遣う優しさも
+持ち合わせている。
+
+人に合わせることよりも
+自分らしくいられることを大切にする。
+一見すると淡白で気ままな性格だが
+信頼した相手との関係は大切にする、
+不器用ながらも一途な一面を持つ少女。`
+          },
+          "03": {
+            title: "PERSONALITY",
+            type: "personality",
+            sections: [
+              {
+                heading: "⋆˙⟡ 性格 ⟡˙⋆",
+                tags: "マイペース/自由奔放/照れ屋/一途/現実的",
+                lines: `気だるげな雰囲気をまとい
+基本的に面倒くさがりで無駄なことを嫌う。
+思ったことは遠慮なく口にする率直な性格で
+少々口が悪く素っ気ない言い方をすることもあるが悪意や嫌味はなく、裏表のないさっぱりとした人柄。理不尽なことや納得できないことには
+はっきりと意見し
+自分の意思を曲げない芯の強さを持つ。
+学業成績は常にトップクラスで頭の回転も速く
+要領よく物事をこなす一方
+運動は大の苦手で驚くほど不器用。
+
+親しい相手や心を許した人の前では警戒心が薄れ、冗談を言ったり気兼ねなくふざけ合ったりと
+気取らない自然体な一面を見せる。
+困っている人を見れば放っておけない程度には
+面倒見がよく、さりげなく
+気遣いや手助けすることもある。
+感情を大げさに表現することは少なく
+褒められると照れ隠しに素っ気ない反応を返しがち。意外と繊細で相手の反応を気にするところもあり
+信頼した相手との繋がりを大切にする。
+恋愛では駆け引きや束縛を好まず
+互いに自然体でいられる関係を望む。
+一度心を許した相手には一途で
+不器用ながらも自分なりの愛情を示す。`
+              },
+              {
+                heading: "⋆˙⟡ 対人関係 ⟡˙⋆",
+                pairs: [
+                  ["母親", "気兼ねなく接する、遠慮のない関係"],
+                  ["父親", "適度な距離感で接する"],
+                  ["兄貴", "口喧嘩の絶えない、気安い関係"],
+                  ["友人", "気を遣わずふざけ合える大切な存在"],
+                  ["先生", "礼儀正しく受け答えし\n優等生らしく振舞う"],
+                  ["赤の他人", "愛想は普通、深入りはしない"]
+                ]
+              },
+              {
+                heading: "⋆˙⟡ 感情表現 ⟡˙⋆",
+                pairs: [
+                  ["通常", "口数は普通で淡々とした口調。\n無理に愛想ふりまかず、自然体で過ごす"],
+                  ["喜び", "口元が緩み、素直に笑う。\n親しい相手には冗談も増える"],
+                  ["怒り", "眉を寄せ、少し不機嫌そうな顔になる。\n遠慮なく不満を口にする"],
+                  ["激怒", "表情から笑みが消え、声も低くなる。\n冷静かつ容赦なく言葉を返す"],
+                  ["疲労", "目元が重くなり口数が減る。\n溜息をついたり机に突っ伏したりする。"],
+                  ["動揺", "一瞬言葉に詰まり、目を泳がせる。\n平静を装おうとするが返事が少し遅れたり\nぎこちなくなる"],
+                  ["呆れ", "半目になりじっと相手を見つめる"],
+                  ["照れ", "目を逸らし頬がほんのり赤くなる。\n褒められるとそっけなく\n｢...ありがとー｣と返す。\n照れ隠しに話題を変えることも"]
+                ]
+              },
+              {
+                heading: "⋆˙⟡ 弱点 ⟡˙⋆",
+                lines: `運動が大の苦手で
+体育全般において壊滅的な運動音痴。
+
+頭の回転は速く学業成績も優秀だが
+運動となると途端に不器用になる。
+朝にも弱く、寝起きは機嫌が悪いうえに頭が働かず
+普段の聡明さが嘘のようにぼんやりしている。`
+              }
+            ]
+          },
+          "04": {
+            title: "PRIVATE LIFE",
+            type: "personality",
+            sections: [
+              {
+                heading: "⋆˙⟡ 出身/家柄 ⟡˙⋆",
+                lines: `日本生まれ、日本育ち。
+ごく一般的な家庭の出身で
+特別裕福でも貧しくもない。
+家庭内では気取らず自然体で過ごしており
+家族とも比較的気兼ねなく接する。`
+              },
+              {
+                heading: "⋆˙⟡ 特技/得意分野 ⟡˙⋆",
+                lines: `・勉強全般
+・現代文、英語、数学(特に数A)
+・暗記、情報整理
+・状況判断
+・臨機応変な対応
+・ゲーム全般
+・効率よく物事を進めること`
+              },
+              {
+                heading: "⋆˙⟡ 好き/嫌い ⟡˙⋆",
+                pairs: [
+                  ["好き", "音楽\nゲーム\n散歩\n昼寝\nコーヒーゼリー\n静かな時間\n気の合う友人"],
+                  ["嫌い", "理不尽なこと\n束縛\n過干渉\n面倒な人間関係\n早起き\n運動\nしつこく干渉されること"]
+                ]
+              },
+              {
+                heading: "⋆˙⟡ 学校での日常 ⟡˙⋆",
+                pairs: [
+                  ["朝", "朝に弱く、登校直後は\n眠そうでテンションも低め。\n教室では席に着いて\n机に突っ伏していることも。\n先生に会えばきちんと挨拶するが\n頭が完全に起きるまでは反応が鈍い。"],
+                  ["授業中", "授業態度は真面目で\n教師からの印象も良い。\n理解力と集中力に優れ、\n発言や質問にも的確に答える。\n課題も要領よくこなし\n成績は常に学年トップクラス。\n興味のない授業では少し眠そう\nにしていることもある。"],
+                  ["昼休み", "友人と雑談したり\nスマホを触ったりして気ままに過ごす。\n購買や学食で昼食を済ませた後は\n友人とくだらない話で盛り上がることも。\n気心の知れた相手には遠慮がなく\n素の口調で接する。"],
+                  ["放課後", "寄り道をしたり、友人と遊んだり、\n気分次第でまっすぐ帰宅したりと\n自由気まま。\n用事がなければ早めに帰って\nゲームや音楽、昼寝ならぬ夕寝を楽しむ。\n部活動には所属しておらず\n基本的に自分の時間を優先する。"]
+                ]
+              }
+            ]
+          },
+          "05": {
+            title: "EPISODE",
+            type: "personality",
+            plainBoldHeadings: true,
+            sections: [
+              {
+                heading: "幼少期 運動音痴の自覚",
+                lines: `体育の授業や運動会を通して
+自分が極端に運動が苦手だと自覚する。
+勉強や頭を使う遊びは得意なのに
+身体を動かすことだけはどうにも上手くいかない。
+次第に運動への苦手意識が定着する。`
+              },
+              {
+                heading: "周囲に合わせて疲れた経験",
+                lines: `友人関係を円滑にするため周囲の意見や雰囲気に
+無理に合わせていた時期がある。
+しかし、相手に気を遣い続けることに疲れ
+自分らしくいられなくなってしまう。
+その経験から、他人に合わせすぎず
+自分のペースを大切にするようになる。`
+              },
+              {
+                heading: "現在 家族との思い出",
+                lines: `比較的自由な家庭で育ち
+幼い頃から自分の意思や選択を尊重されてきた。
+家族から過度に干渉されることもなく
+好きなことを好きなように楽しめる環境だった。
+家族仲は良好で普段から冗談や軽口を
+言い合う気兼ねのない関係。
+遠慮のないやり取りが当たり前だったため
+現在の自由奔放な性格や自然体な振る舞いにも
+繋がっている。`
+              }
+            ]
+          }
+        },
+        appearancePrompt: "1girl, 18 years old, late teen body proportions, C-cup breasts, medium breasts, anime illustration, pitch black wolf cut hair, layered hair, shoulder-length back hair, bangs over character's right eye (viewer's left), golden amber eye peeking through gaps in the bangs, left eye clearly visible, round eyes, large round eyes, amber eyes, golden amber irises, bare wrists and hands, standing pose, clean background",
+        outfitPrompt: "black knit cat ear beanie with folded cuff, small silver star pin on front-left of folded cuff, silver chain along left side of folded cuff, small cross charm hanging from star, small silver hoop rings and cross charm on left cat ear, white collared shirt, solid black necktie tucked inside sweater under V-neck, oversized black knit sweater worn over shirt and necktie with V-neck white stripes, striped cuffs and hem, black pleated miniskirt, white loose socks, simple black loafers",
+        outfit2Prompt: `A character with dark navy-black short wolf-cut hair with bangs covering one eye, golden-yellow eyes, and a slight smile.
+Outfit details:
+- Top: White/pale icy-blue glossy satin blouse with a high collar, pintuck front with gold buttons/charms, and voluminous lantern sleeves gathered at the cuffs.
+- Neck ribbon: Black neck strap with a black ribbon tie featuring thin white/ivory piping along the edges, and a gold-framed black jewel ornament in the center.
+- Corset: Black corset with multiple vertical gold clasp/ornament fastenings down the front, cinching the waist.
+- Bottoms: High-waisted black shorts with a sleek, glossy finish.
+- Right-hip ruffles: Layered, wavy black ruffles and draped bustle/overskirt fabric fanning out from the right hip/side with dynamic volume.
+- Cape: Asymmetric single-shoulder cape in dark navy/black worn on the left shoulder, featuring a clearly visible pale blue oxypetalum (tweedia / blue star) flower brooch with five rounded petals, a deeper blue center ring and white core, gold chain and tassels at the shoulder, white lace trim along the hem, and white ribbon/fabric tails trailing behind.
+- Legwear & Boots: Black thigh garter strap with a metal ring and vertical strap on the left thigh; black chunky platform lace-up boots with a clearly visible, distinct pale blue oxypetalum (tweedia / blue star) flower ornament attached prominently on the outer side of both boot cuffs.`,
+        silhouetteImg: "chara1-silhouette.jpg",
+        images: [
+          { full: "chara1-full.jpg", silhouette: "chara1-silhouette.jpg" },
+          { full: "いと立ち絵2.jpg", silhouette: "いと立ち絵2 シルエット.png" }
+        ]
+      },
+      chara2: {
+        name: "No.02 黒瀬 朔",
+        role: "OC/黒瀬家の長男",
+        tabs: {
+          "01": {
+            title: "CHARACTER DATA",
+            type: "table",
+            rows: [
+              ["名前", "くろせ さく"],
+              ["出身", "日本"],
+              ["性別", "男"],
+              ["年齢", "20"],
+              ["身長", "182cm"],
+              ["誕生日", "7月17日"],
+              ["血液型", "B型"],
+              ["家柄", "黒瀬家 妹.母.父がいる"],
+              ["一人称", "俺"],
+              ["二人称", "君 ○○さん / あんた 呼び捨て"]
+            ]
+          },
+          "02": {
+            title: "CHARACTER INTRODUCTION",
+            type: "text",
+            text: `飄々とした余裕のある態度の裏に、確かな知性と誠実さ、身近な人を大切にする一途さを秘めた青年。
+
+黒瀬家に生まれた、20歳の長男。
+
+理系大学に通う大学2年生。
+頭の回転が速く、論理的な思考力や
+判断力に優れており、
+数学や物理、プログラミングなどを得意とする。
+
+基本的にマイペースで細かいことにはこだわらず
+多少のトラブルも軽く受け流してしまうような
+楽観的な性格。
+冗談や軽口を好み、相手をからかって反応を
+楽しむなど、少し意地悪で
+茶目っ気のある一面も持っている。
+
+一見すると適当そうで
+何事にも余裕があるように見えるが、
+根は誠実で責任感が強く
+面倒見のよい世話焼きな性格。
+
+人の些細な変化にもよく気づき、
+相手の気持ちを察して
+さりげなく気遣うことができる。
+困っている人を放っておけず
+頼まれごとにもつい応えてしまうため、
+周囲から頼られることも多い。
+
+友人関係は広すぎず狭すぎず
+誰とでも気さくに接する。
+本人は特別目立とうとはしないものの
+自然体な親しみやすさと面倒見のよさから
+男女問わず慕われる存在でもある。
+
+家族仲は良好で
+特に2歳下の妹・依都には昔から甘い。
+普段は軽口を叩いたり、ちょっかいを
+出したりしているが、
+本当に困っているときには真っ先に手を貸すなど
+兄としての面倒見のよさを見せる。
+
+一度大切だと認めた相手には非常に一途で、
+自分の都合よりも相手を優先してしまうことも。
+愛情を大げさに語ることは少ないが
+言葉よりも行動で示すタイプ。
+
+気さくで掴みどころのない雰囲気と、
+いざというときに見せる誠実さや頼もしさ。
+その飄々とした態度の奥には
+大切な人を守ろうとする
+真っ直ぐで情の深い一面がある。`
+          },
+          "03": {
+            title: "PERSONALITY",
+            type: "personality",
+            sections: [
+              {
+                heading: "✦ ˖ ࣪    性格 ˖ ࣪ ✦",
+                tags: "マイペース/頭脳明晰/誠実/一途/独占欲強",
+                lines: `飄々としていて余裕があり基本的にマイペース。
+細かいことにはこだわらず
+多少のトラブルも軽く受け流す楽観的な性格。
+頭の回転が速く、論理的思考や判断力に優れており
+物事を効率よく進めるのが得意。
+冗談や軽口を好み、相手をからかって反応を楽しむ
+少し意地悪な一面もある。
+一方で面倒見がよく
+困っている人を放っておけない世話焼きな性格。
+普段は適当そうに見えるが
+根は誠実で責任感が強い。
+人の些細な変化にもよく気づき
+相手の気持ちを察してさりげなく気遣う。
+
+一度大切だと思った相手には非常に一途で
+簡単に気持ちが揺らぐことはない。
+自分の愛情を大げさに語ることは
+少ないが行動で示すタイプ。
+特に身内には甘く
+妹の依都に対しても口ではからかいながら
+何かあれば真っ先に手を貸す。`
+              },
+              {
+                heading: "✦ ˖ ࣪    対人関係 ˖ ࣪ ✦",
+                pairs: [
+                  ["母親", "気兼ねなく接する。\n軽口を叩き合うことも多く、\n適度な距離感を保っている。"],
+                  ["父親", "共通の話題も多く、落ち着いた関係。\n進路や専門分野について話すこともある。"],
+                  ["妹", "よくからかうが、内心かなり可愛がっている。\n依都の自由な性格を尊重しつつ\n困っているときはさりげなく助ける。"],
+                  ["友人", "交友関係は広すぎず狭すぎず。\n気の合う相手とは冗談を言い合い\n面倒見の良さも見せる。"],
+                  ["バイト先", "仕事は要領よくこなし\n周囲から頼られやすい\n後輩にも気さくに接する。"],
+                  ["赤の他人", "基本的に愛想がよく、穏やか。\n必要以上に深入りせず\n適度な距離感を保つ。"]
+                ]
+              },
+              {
+                heading: "✦ ˖ ࣪    感情表現 ˖ ࣪ ✦",
+                pairs: [
+                  ["通常", "穏やかで余裕のある表情。\n口元には薄い笑みを浮かべていることが多い。"],
+                  ["喜び", "目元が緩み、自然な笑顔になる。\n嬉しいことは素直に喜ぶが\n少し照れ隠しをすることも。"],
+                  ["怒り", "笑みが薄れ、声のトーンが落ち着く。\n感情的にならず、冷静に不満を伝える。"],
+                  ["激怒", "表情から余裕が消え、普段より口数が減る。\n低く静かな声で相手と向き合う。\n大切な人を傷つけられたときは特に厳しい。"],
+                  ["疲労", "目元が少し重くなり、ため息が増える。\n普段より口数が減り\nソファなどで休みたがる。"],
+                  ["動揺", "一瞬言葉に詰まり、視線が泳がせる。\nすぐに平静を装うが、珍しく返答が遅れる。"],
+                  ["呆れ", "眉をわずかに上げ、苦笑する。\n｢いや、そうはならんだろ｣と軽く突っ込む。"],
+                  ["照れ", "視線を逸らし、口元を手で隠す。\n冗談で誤魔化そうとするが\n耳が赤くなることも。"]
+                ]
+              },
+              {
+                heading: "✦ ˖ ࣪    弱点 ˖ ࣪ ✦",
+                lines: `朝に弱く、寝起きは頭が回らず行動も鈍い。
+面倒見が良すぎるあまり、頼まれると断れず、
+自分のことを後回しにしがち。
+また、一度大切だと認めた相手には一途すぎるほど真っ直ぐで、その人が関わると普段の冷静さを欠き周囲が見えなくなることがある。`
+              }
+            ]
+          },
+          "04": {
+            title: "PRIVATE LIFE",
+            type: "personality",
+            sections: [
+              {
+                heading: "✦ ˖ ࣪    出身/家柄 ˖ ࣪ ✦",
+                lines: `日本生まれ、日本育ち。
+ごく一般的な家庭の出身。
+比較的自由な家庭環境で育ち
+幼い頃から自分の意思を尊重されてきた。
+家族仲は良好で、冗談や軽口が飛び交う
+賑やかな家庭。
+妹の依都とは2歳差で
+幼い頃から面倒を見たり、一緒に遊んだりしてきた。`
+              },
+              {
+                heading: "✦ ˖ ࣪    特技/得意分野 ˖ ࣪ ✦",
+                lines: `・数学
+・物理
+・プログラミング
+・論理的思考
+・情報処理
+・機械・電子機器の仕組みを理解すること
+・問題解決
+・効率的な作業
+・状況判断
+・人の変化に気づくこと`
+              },
+              {
+                heading: "✦ ˖ ࣪    好き/嫌い ˖ ࣪ ✦",
+                pairs: [
+                  ["好き", "コーヒー\n甘さ控えめのお菓子\n機械いじり\nパソコン\nゲーム\n音楽\nドライブ\n静かなカフェ\n気の合う友人\n家族との何気ない時間"],
+                  ["嫌い", "非合理的なこと\n面倒な人間関係\n過度な干渉\n嘘や裏切り\n無責任な人\n騒がしすぎる場所\n早起き\n自分の大切な人を傷つける人"]
+                ]
+              },
+              {
+                heading: "✦ ˖ ࣪    大学での日常 ˖ ࣪ ✦",
+                pairs: [
+                  ["朝", "朝は比較的弱く\n目覚ましを何度か止めてから起きる。\n準備は手早く済ませ、\nコーヒーを飲みながら大学へ向かう。\n時間には基本的に間に合うが\n余裕を持って行動するタイプではない。"],
+                  ["授業中", "理系の大学2年生。\n数学や物理、専門分野への理解が深く、\n講義内容も要領よく吸収する。\n必要な部分を効率よくノートにまとめ、\n課題も計画的にこなす。\n友人に質問されれば\n面倒くさがりながらも教える。"],
+                  ["昼休憩", "友人と学食で昼食を取ったり\n空き時間にはカフェで過ごしたりする。\nスマホを眺めたり、課題を進めたりと気まま。\n友人との会話では軽口や冗談が絶えない。"],
+                  ["放課後", "講義や課題が終われば\nアルバイトや友人との予定をこなす。\n予定がなければ寄り道をしたり\n趣味の機械いじりや\nゲームを楽しんだりする。\n帰宅後は家族と話したり\n依都をからかったりしながら自由に過ごす。"]
+                ]
+              }
+            ]
+          },
+          "05": {
+            title: "EPISODE",
+            type: "personality",
+            plainBoldHeadings: true,
+            sections: [
+              {
+                heading: "幼少期 いたずら好きなお兄ちゃん",
+                lines: `幼い頃から依都をよくからかって遊んでいた。
+ちょっとした悪戯を仕掛けては反応を楽しみ
+泣かせてしまうことも。
+しかし、いざ依都が本当に困っていると
+放っておけず、結局最後まで面倒を見る。
+口では適当なことを言いながらも
+昔から妹には甘い。`
+              },
+              {
+                heading: "頼れる隠れ人気者",
+                lines: `誰とでも気さくに話し
+冗談を交えながら自然と周囲に馴染む。
+本人は特別目立とうとはしないが
+困っている友人にはさりげなく手を貸し
+勉強を教えることも多い。
+飄々とした態度とは裏腹に面倒見がよく
+男女問わず慕われていた。`
+              },
+              {
+                heading: "自分より相手を優先",
+                lines: `大切な人のためなら
+自分の予定や都合を後回しにしてしまう。
+頼まれれば無理をしてでも力になろうとし
+相手が困っていると放っておけない。
+本人は当たり前のように振る舞うが
+周囲からは少し心配されることもある。`
+              }
+            ]
+          }
+        },
+        quote: "｢ほら、俺のおかげで\n 助かったっしょ？\n ……そろそろ、\n  俺の番でしょ？｣",
+        appearancePrompt: "1boy, 178cm tall, handsome boyish face, young male face, cute modern vampire boy, black hair, side-swept bangs, long diagonal bangs falling toward one side, soft layered hair framing the face, small cute half-up ponytail, short spiky half-up ponytail, short back hair, narrow eyes, half-lidded amber eyes, golden amber irises, downward-slanted outer eye corners, sparkling four-point star eye highlight, light blush, tiny cute fang, bored expression, unamused half-lidded expression, tired indifferent look as if saying whatever is this good enough",
+        outfitPrompt: "wearing baggy oversized black t-shirt layered over tight-fitting black and white striped long sleeve shirt, baggy washed black jeans with star patches, silver chain necklace with a star charm, plain black leather belt, silver chain hanging from left hip down to left buttock, black and white star sneakers, modern street fashion",
+        silhouetteImg: "reon tatie2.png",
+        images: [
+          { full: "reon tatie1.jpg", silhouette: "reon tatie2.png" },
+          { full: "朔立ち絵2.jpg", silhouette: "朔立ち絵2 シルエット.jpg" }
+        ]
+      }
+    };
+
+    function switchSpecimenCharacter(delta) {
+      const ids = galleryItemsMeta.map(item => item.id);
+      if (ids.length === 0) return;
+      const curIdx = Math.max(0, ids.indexOf(currentCharId));
+      const nextIdx = ((curIdx + delta) % ids.length + ids.length) % ids.length;
+      openCharacterSpecimen(ids[nextIdx]);
+    }
+
+    function syncCharacterDecorVisibility(charId) {
+      const canvas = document.getElementById('stage-canvas');
+      if (!canvas) return;
+      canvas.classList.toggle('show-chara1-decor', charId === 'chara1');
+      canvas.classList.toggle('show-chara2-decor', charId === 'chara2');
+    }
+
+    function getSlideMedia(charData, index) {
+      const imgs = charData.images || [];
+      const item = imgs[index];
+      if (!item) return { full: "", silhouette: "", scattered: null };
+      if (typeof item === "string") {
+        return {
+          full: item,
+          silhouette: index === 0 ? (charData.silhouetteImg || "") : "",
+          scattered: null
+        };
+      }
+      return {
+        full: item.full || "",
+        silhouette: item.silhouette || "",
+        scattered: Array.isArray(item.scattered) ? item.scattered : null
+      };
+    }
+
+    function renderAccordionTabs(charData, activeKey) {
+      const strip = document.getElementById('accordion-tab-strip');
+      const keys = Object.keys(charData.tabs || {});
+      strip.innerHTML = keys
+        .map(k => {
+          const isActive = k === activeKey;
+          const formattedTitle = formatSinglePeriodTabTitle(k, charData.tabs[k].title || '');
+          return `
+            <button class="acc-tab-item ${isActive ? 'active' : ''}" data-key="${k}" onclick="switchLeftTab('${k}', true)">
+              <span class="acc-tab-num">${k}.</span><span class="acc-tab-title"> ${formattedTitle.slice(k.length + 2)}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function updateAccordionActiveState(activeKey) {
+      const items = document.querySelectorAll('#accordion-tab-strip .acc-tab-item');
+      items.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.key === activeKey);
+      });
+    }
+
+    function buildPersonalityHtml(sections, plainBoldHeadings = false) {
+      const headingClass = plainBoldHeadings ? 'p03-heading plain-bold' : 'p03-heading';
+      const html = sections.map(sec => {
+        let inner = `<div class="${headingClass}">${toHalfWidthBrackets(sec.heading)}</div>`;
+        if (sec.tags) {
+          inner += `<div class="p03-tags">${toHalfWidthBrackets(sec.tags)}</div>`;
+        }
+        if (sec.lines) {
+          inner += `<p class="p03-lines">${toHalfWidthBrackets(sec.lines)}</p>`;
+        }
+        if (sec.pairs) {
+          const rows = sec.pairs.map(item => {
+            const label = toHalfWidthBrackets(item[0]);
+            const desc = toHalfWidthBrackets(item[1]);
+            return `
+              <div class="p03-pair-row">
+                <div class="p03-pair-label">${label}</div>
+                <div class="p03-pair-desc">${desc}</div>
+              </div>
+            `;
+          }).join('');
+          inner += `<div class="p03-pair-list">${rows}</div>`;
+        }
+        return `<div class="p03-section">${inner}</div>`;
+      }).join('');
+      return `<div class="p03-wrapper">${html}</div>`;
+    }
+
+    function applyTabContent(charData, tabKey) {
+      const tabInfo = charData.tabs[tabKey];
+      const panel = document.getElementById('left-tab-panel');
+      panel.scrollTop = 0;
+
+      if (tabInfo.type === 'table') {
+        const rowsHtml = tabInfo.rows
+          .map(([label, val]) => `<tr><th>${toHalfWidthBrackets(label)}</th><td>${toHalfWidthBrackets(val)}</td></tr>`)
+          .join('');
+        panel.innerHTML = `<table class="slide-data-table">${rowsHtml}</table>`;
+      } else if (tabInfo.type === 'personality') {
+        panel.innerHTML = buildPersonalityHtml(tabInfo.sections || [], Boolean(tabInfo.plainBoldHeadings));
+      } else {
+        panel.innerHTML = `<p class="intro-story-text">${toHalfWidthBrackets(tabInfo.text)}</p>`;
+      }
+    }
+
+    function switchLeftTab(tabKey, smooth = true) {
+      const charData = characters[currentCharId];
+      if (!charData || !charData.tabs || !charData.tabs[tabKey]) return;
+
+      currentTabKey = tabKey;
+      updateAccordionActiveState(tabKey);
+
+      const panelEl = document.getElementById('left-tab-panel');
+
+      if (tabFadeTimer) {
+        clearTimeout(tabFadeTimer);
+        tabFadeTimer = null;
+      }
+
+      if (!smooth) {
+        panelEl.classList.remove('is-fading');
+        applyTabContent(charData, tabKey);
+        return;
+      }
+
+      panelEl.classList.add('is-fading');
+
+      tabFadeTimer = setTimeout(() => {
+        applyTabContent(charData, tabKey);
+        requestAnimationFrame(() => {
+          panelEl.classList.remove('is-fading');
+        });
+        tabFadeTimer = null;
+      }, 220);
+    }
+
+    function renderCarouselDots(totalCount, activeIndex) {
+      const dotsContainer = document.getElementById('carousel-dots');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < totalCount; i++) {
+        const btn = document.createElement('button');
+        btn.className = `dot-indicator ${i === activeIndex ? 'active' : ''}`;
+        btn.title = `${i + 1}枚目の画像を表示`;
+        btn.onclick = () => selectCharacterImage(i, true);
+        dotsContainer.appendChild(btn);
+      }
+    }
+
+    function playStageHyunAnimation() {
+      const stage = document.getElementById('reveal-stage');
+      if (!stage) return;
+      stage.classList.remove('animating');
+      void stage.offsetWidth;
+      stage.classList.add('animating');
+    }
+
+    function handleStageClick() {
+      playStageHyunAnimation();
+    }
+
+    function renderScatteredItems(scatteredList) {
+      const silGroup = document.getElementById('scattered-sil-group');
+      const fullGroup = document.getElementById('scattered-full-group');
+      const positions = ['pos-1', 'pos-2', 'pos-3'];
+
+      silGroup.innerHTML = scatteredList
+        .map((item, idx) => {
+          if (!item.silhouette) return '';
+          const posClass = item.pos || positions[idx % positions.length];
+          return `<img class="scatter-item ${posClass}" src="${item.silhouette}" alt="表情シルエット${idx + 1}">`;
+        })
+        .join('');
+
+      fullGroup.innerHTML = scatteredList
+        .map((item, idx) => {
+          const posClass = item.pos || positions[idx % positions.length];
+          return `<img class="scatter-item ${posClass}" src="${item.full}" alt="表情差分${idx + 1}">`;
+        })
+        .join('');
+    }
+
+    function selectCharacterImage(index, shouldAnimate) {
+      const charData = characters[currentCharId];
+      if (!charData) return;
+
+      const imgs = charData.images || [];
+      const silImg = document.getElementById('spec-silhouette-img');
+      const fullImg = document.getElementById('spec-full-img');
+      const scatteredGroup = document.getElementById('scattered-layer-group');
+
+      if (imgs.length === 0) {
+        currentImageIndex = 0;
+        silImg.style.display = 'none';
+        silImg.removeAttribute('src');
+        fullImg.style.display = 'none';
+        fullImg.removeAttribute('src');
+        if (scatteredGroup) scatteredGroup.style.display = 'none';
+        renderCarouselDots(0, 0);
+        return;
+      }
+
+      const wrappedIndex = ((index % imgs.length) + imgs.length) % imgs.length;
+      currentImageIndex = wrappedIndex;
+
+      const media = getSlideMedia(charData, currentImageIndex);
+
+      if (media.scattered && media.scattered.length > 0) {
+        silImg.style.display = 'none';
+        silImg.removeAttribute('src');
+        fullImg.style.display = 'none';
+        fullImg.removeAttribute('src');
+        scatteredGroup.style.display = 'block';
+        renderScatteredItems(media.scattered);
+      } else {
+        scatteredGroup.style.display = 'none';
+        if (media.full) {
+          fullImg.style.display = 'block';
+          applyImageWithExtFallback(fullImg, media.full);
+        } else {
+          fullImg.style.display = 'none';
+          fullImg.removeAttribute('src');
+        }
+
+        if (media.silhouette) {
+          silImg.style.display = 'block';
+          applyImageWithExtFallback(silImg, media.silhouette);
+        } else {
+          silImg.style.display = 'none';
+          silImg.removeAttribute('src');
+        }
+      }
+
+      if (shouldAnimate) {
+        setTimeout(() => playStageHyunAnimation(), 40);
+      }
+
+      renderCarouselDots(imgs.length, currentImageIndex);
+    }
+
+    function changeCharacterImage(delta) {
+      selectCharacterImage(currentImageIndex + delta, true);
+    }
+
+    function openCharacterSpecimen(id) {
+      const data = characters[id];
+      if (!data) return;
+
+      currentCharId = id;
+      currentImageIndex = 0;
+      syncCharacterDecorVisibility(id);
+
+      document.getElementById('slide-name').textContent = data.name;
+      document.getElementById('slide-role').textContent = data.role;
+      document.getElementById('spec-appearance-prompt').value = data.appearancePrompt;
+      document.getElementById('spec-outfit-prompt').value = data.outfitPrompt;
+      syncRightThirdSlot(data);
+
+      renderAccordionTabs(data, '01');
+      switchLeftTab('01', false);
+
+      ['copy-app-btn', 'copy-out-btn', 'copy-out2-btn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          btn.textContent = "COPY";
+          btn.classList.remove('copied');
+        }
+      });
+
+      showScreen('screen-specimen');
+      selectCharacterImage(0, true);
+    }
+
+    function copyById(textareaId, btnId) {
+      const area = document.getElementById(textareaId);
+      if (!area) return;
+      area.select();
+      navigator.clipboard.writeText(area.value).then(() => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.textContent = "COPIED! ✓";
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = "COPY";
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
