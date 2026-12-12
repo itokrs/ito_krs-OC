@@ -114,28 +114,67 @@
       visibility: visible;
     }
 
+    /* ローディング画面：2. アンティーク・アーカイブの扉 */
     #screen-loading {
-      background: linear-gradient(135deg, #eef6e6 0%, #bfd9c3 100%);
+      background:
+        radial-gradient(circle at center, rgba(255, 252, 245, 0.72) 0%, rgba(235, 227, 209, 0.95) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(166, 142, 94, 0.03) 0px,
+          rgba(166, 142, 94, 0.03) 1px,
+          transparent 1px,
+          transparent 6px
+        );
       z-index: 100;
+      padding: 24px;
+    }
+
+    .archive-loading-card {
+      position: relative;
+      width: min(360px, 86vw);
+      padding: 34px 26px 32px;
+      text-align: center;
+      background: rgba(255, 253, 248, 0.84);
+      border: 1px solid rgba(185, 156, 98, 0.65);
+      box-shadow: 0 12px 32px rgba(45, 36, 24, 0.08), inset 0 0 0 5px rgba(255, 253, 248, 0.9), inset 0 0 0 6px rgba(185, 156, 98, 0.32);
+      animation: archiveCardFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .loading-ornament {
-      font-size: 1.6rem;
-      color: #466650;
-      letter-spacing: 0.35em;
-      animation: pulseGlow 1.8s infinite ease-in-out;
+      font-size: 1.25rem;
+      color: #8d703b;
+      letter-spacing: 0.45em;
+      animation: archiveRulePulse 1.8s infinite ease-in-out;
+    }
+
+    .archive-loading-rule {
+      width: 84px;
+      height: 1px;
+      margin: 14px auto;
+      background: linear-gradient(90deg, transparent 0%, #b8995c 50%, transparent 100%);
     }
 
     .loading-caption {
-      margin-top: 12px;
-      font-size: 0.8rem;
-      letter-spacing: 0.28em;
-      color: var(--green-deep);
+      margin-top: 4px;
+      font-size: 0.82rem;
+      letter-spacing: 0.24em;
+      color: #3a3228;
+      animation: archiveCaptionDrift 2s ease-in-out infinite;
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.4; transform: scale(0.97); }
+    @keyframes archiveCardFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes archiveRulePulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.97); }
       50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    @keyframes archiveCaptionDrift {
+      0%, 100% { opacity: 0.62; letter-spacing: 0.22em; }
+      50% { opacity: 1; letter-spacing: 0.27em; }
     }
 
     /* タイトル画面 */
@@ -1280,7 +1319,6 @@
       transform: scale(1.15);
     }
 
-    /* コピペエリア：上から詰めて配置 ＋ 標本ラベル・カルテ風 */
     .slide-col-right {
       display: flex;
       flex-direction: column;
@@ -1614,8 +1652,11 @@
   <div class="floating-particles" id="particles-container"></div>
 
   <div id="screen-loading" class="screen active">
-    <div class="loading-ornament">❦ ✦ ❦</div>
-    <div class="loading-caption">OPENING ANTIQUE ARCHIVE...</div>
+    <div class="archive-loading-card">
+      <div class="loading-ornament">✦ ✧ ✦</div>
+      <div class="archive-loading-rule"></div>
+      <div class="loading-caption">Loading...</div>
+    </div>
   </div>
 
   <!-- タイトル画面 -->
@@ -2166,7 +2207,7 @@
 自分なりの考えと芯の強さを持っている。
 
 学業成績は学年でもトップクラス。
-頭の回転が速く
+頭の回転の速く
 状況判断や情報整理にも長けており、
 物事を効率よく進めることを得意としている。
 
@@ -2439,7 +2480,7 @@ Outfit details:
                 lines: `飄々としていて余裕があり基本的にマイペース。
 細かいことにはこだわらず
 多少のトラブルも軽く受け流す楽観的な性格。
-頭の回転が速く、論理的思考や判断力に優れており
+頭の回転が速く、論理的な思考や判断力に優れており
 物事を効率よく進めるのが得意。
 冗談や軽口を好み、相手をからかって反応を楽しむ
 少し意地悪な一面もある。
