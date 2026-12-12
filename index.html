@@ -744,7 +744,7 @@
       display: grid;
       grid-template-columns: 1.06fr 1.02fr 1.12fr;
       gap: 38px;
-      align-items: center;
+      align-items: start;
       position: relative;
     }
 
@@ -1280,99 +1280,111 @@
       transform: scale(1.15);
     }
 
+    /* コピペエリア：上から詰めて配置 ＋ 標本ラベル・カルテ風 */
     .slide-col-right {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      height: 500px;
+      justify-content: flex-start;
+      gap: 14px;
+      min-height: 500px;
       z-index: 2;
       min-width: 0;
     }
 
     .prompt-block {
       background: #faf8f4;
-      border: 1px solid #e5dfd3;
-      border-radius: 4px;
-      padding: 9px 12px;
+      border: 1px solid #d5ccb9;
+      border-top: 2px solid #9d8049;
+      border-radius: 2px;
+      padding: 9px 12px 11px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(40, 34, 26, 0.05);
     }
 
     .prompt-block-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed #ded5c3;
+    }
+
+    .prompt-label-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .prompt-specimen-tag {
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      color: #8f723b;
+      background: #f1ece0;
+      border: 1px solid #d8ccb3;
+      padding: 1px 6px;
+      border-radius: 2px;
     }
 
     .prompt-block-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: #2c2824;
-      letter-spacing: 0.08em;
+      color: #24211e;
+      letter-spacing: 0.12em;
     }
 
     .copy-mini-btn {
-      background: #2b3d32;
-      color: #faf6eb;
-      border: none;
+      background: #ffffff;
+      color: #2c2620;
+      border: 1px solid #b59960;
       padding: 3px 10px;
-      border-radius: 3px;
+      border-radius: 2px;
       font-family: inherit;
       font-size: 0.68rem;
-      letter-spacing: 0.12em;
+      font-weight: 600;
+      letter-spacing: 0.14em;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .copy-mini-btn:hover {
-      background: #3d5647;
+      background: #2b3d32;
+      color: #faf6eb;
+      border-color: #2b3d32;
     }
 
     .copy-mini-btn.copied {
       background: #9c7a3c;
+      color: #ffffff;
+      border-color: #9c7a3c;
     }
 
     .prompt-textarea {
       width: 100%;
-      height: 68px;
-      border: 1px solid #e2dbd0;
+      height: 82px;
+      border: 1px solid #ded5c3;
       background: #ffffff;
-      border-radius: 3px;
-      padding: 6px 8px;
+      border-radius: 2px;
+      padding: 7px 9px;
       font-family: "Consolas", "Monaco", monospace;
       font-size: 0.72rem;
-      line-height: 1.42;
-      color: #3a342e;
+      line-height: 1.46;
+      color: #362f28;
       resize: none;
       outline: none;
     }
 
+    .prompt-textarea:focus {
+      border-color: #9d8049;
+    }
+
     .prompt-block-outfit2 .prompt-textarea {
-      height: 92px;
+      height: 98px;
     }
 
     .slide-quote-box {
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      line-height: 1.72;
-      color: #2c2824;
-      letter-spacing: 0.05em;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .quote-stair-inner {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-    }
-
-    .quote-step-line {
-      display: block;
-      padding-left: calc(var(--step, 0) * 1.4em);
-      white-space: pre;
+      display: none;
     }
 
     .specimen-bottom-bar {
@@ -1546,7 +1558,7 @@
       }
 
       .prompt-textarea {
-        height: 68px;
+        height: 78px;
         font-size: 0.72rem;
       }
 
@@ -1729,7 +1741,10 @@
       <div class="slide-col-right">
         <div class="prompt-block">
           <div class="prompt-block-top">
-            <span class="prompt-block-title">外見</span>
+            <div class="prompt-label-group">
+              <span class="prompt-specimen-tag">SPECIMEN 01</span>
+              <span class="prompt-block-title">外見</span>
+            </div>
             <button class="copy-mini-btn" id="copy-app-btn" onclick="copyById('spec-appearance-prompt', 'copy-app-btn')">COPY</button>
           </div>
           <textarea class="prompt-textarea" id="spec-appearance-prompt" readonly></textarea>
@@ -1737,7 +1752,10 @@
 
         <div class="prompt-block">
           <div class="prompt-block-top">
-            <span class="prompt-block-title">服装01</span>
+            <div class="prompt-label-group">
+              <span class="prompt-specimen-tag">SPECIMEN 02</span>
+              <span class="prompt-block-title">服装01</span>
+            </div>
             <button class="copy-mini-btn" id="copy-out-btn" onclick="copyById('spec-outfit-prompt', 'copy-out-btn')">COPY</button>
           </div>
           <textarea class="prompt-textarea" id="spec-outfit-prompt" readonly></textarea>
@@ -1745,7 +1763,10 @@
 
         <div class="prompt-block prompt-block-outfit2" id="outfit2-prompt-block" style="display: none;">
           <div class="prompt-block-top">
-            <span class="prompt-block-title">服装02</span>
+            <div class="prompt-label-group">
+              <span class="prompt-specimen-tag">SPECIMEN 03</span>
+              <span class="prompt-block-title">服装02</span>
+            </div>
             <button class="copy-mini-btn" id="copy-out2-btn" onclick="copyById('spec-outfit2-prompt', 'copy-out2-btn')">COPY</button>
           </div>
           <textarea class="prompt-textarea" id="spec-outfit2-prompt" readonly></textarea>
@@ -1834,11 +1855,18 @@
     function renderQuoteStaircase(quoteText) {
       const box = document.getElementById('slide-quote');
       if (!box) return;
-      const lines = toHalfWidthBrackets(quoteText || '').split('\n');
+      const trimmed = (quoteText || '').trim();
+      if (!trimmed) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const lines = toHalfWidthBrackets(quoteText).split('\n');
       const innerHtml = lines
         .map((line, idx) => `<span class="quote-step-line" style="--step:${idx};">${line}</span>`)
         .join('');
       box.innerHTML = `<div class="quote-stair-inner">${innerHtml}</div>`;
+      box.style.display = 'flex';
     }
 
     function syncRightThirdSlot(charData) {
@@ -1856,10 +1884,7 @@
       } else {
         if (outfit2Block) outfit2Block.style.display = 'none';
         if (outfit2Textarea) outfit2Textarea.value = '';
-        if (quoteBox) {
-          quoteBox.style.display = 'flex';
-          renderQuoteStaircase(charData.quote);
-        }
+        renderQuoteStaircase(charData.quote);
       }
     }
 
@@ -2495,7 +2520,7 @@ Outfit details:
 ・人の変化に気づくこと`
               },
               {
-                heading: "✦ ˖ ࣪    好き/嫌い ˖ ࣪ ✦",
+                heading: "✦ ˖ ࣪    好き/嫌い ⟡˙⋆",
                 pairs: [
                   ["好き", "コーヒー\n甘さ控えめのお菓子\n機械いじり\nパソコン\nゲーム\n音楽\nドライブ\n静かなカフェ\n気の合う友人\n家族との何気ない時間"],
                   ["嫌い", "非合理的なこと\n面倒な人間関係\n過度な干渉\n嘘や裏切り\n無責任な人\n騒がしすぎる場所\n早起き\n自分の大切な人を傷つける人"]
@@ -2549,7 +2574,7 @@ Outfit details:
             ]
           }
         },
-        quote: "｢ほら、俺のおかげで\n 助かったっしょ？\n ……そろそろ、\n  俺の番でしょ？｣",
+        quote: "",
         appearancePrompt: "1boy, 178cm tall, handsome boyish face, young male face, cute modern vampire boy, black hair, side-swept bangs, long diagonal bangs falling toward one side, soft layered hair framing the face, small cute half-up ponytail, short spiky half-up ponytail, short back hair, narrow eyes, half-lidded amber eyes, golden amber irises, downward-slanted outer eye corners, sparkling four-point star eye highlight, light blush, tiny cute fang, bored expression, unamused half-lidded expression, tired indifferent look as if saying whatever is this good enough",
         outfitPrompt: "wearing baggy oversized black t-shirt layered over tight-fitting black and white striped long sleeve shirt, baggy washed black jeans with star patches, silver chain necklace with a star charm, plain black leather belt, silver chain hanging from left hip down to left buttock, black and white star sneakers, modern street fashion",
         silhouetteImg: "reon tatie2.png",
