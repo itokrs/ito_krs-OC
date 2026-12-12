@@ -603,13 +603,6 @@
       font-size: 0.72rem;
     }
 
-    .single-select-hint {
-      margin-top: 10px;
-      font-size: 0.76rem;
-      letter-spacing: 0.16em;
-      color: #6b5d47;
-    }
-
     .frame-unit {
       position: relative;
       z-index: 2;
@@ -1698,7 +1691,7 @@
         <div class="arch-bay wall-stagger-item">
           <div class="frame-unit" onclick="openCharacterSpecimen('chara1')">
             <div class="art-frame size-tall custom-png-frame">
-              <img class="custom-frame-img" src="chara1-frame.png" alt="黒瀬 依都">
+              <img class="custom-frame-img" src="依都 額縁.png" alt="黒瀬 依都">
             </div>
             <div class="nameplate">
               <span class="nameplate-jp">黒瀬 依都</span>
@@ -1710,7 +1703,7 @@
         <div class="arch-bay wall-stagger-item">
           <div class="frame-unit" onclick="openCharacterSpecimen('chara2')">
             <div class="art-frame size-tall custom-png-frame">
-              <img class="custom-frame-img" src="kurose reonn.png" alt="黒瀬 朔">
+              <img class="custom-frame-img" src="朔 額縁.png" alt="黒瀬 朔">
             </div>
             <div class="nameplate">
               <span class="nameplate-jp">黒瀬 朔</span>
@@ -1729,7 +1722,6 @@
         <button class="arrow-nav-btn" type="button" onclick="setSingleCharacterIndex(singleSelectIndex + 1, true)" title="次の作品">&gt;</button>
       </div>
       <div class="carousel-dots" id="single-select-dots"></div>
-      <div class="single-select-hint">額縁をタップして記録を開く</div>
     </div>
 
     <button class="back-to-intro-btn" onclick="backToIntro()">Return to title</button>
@@ -1758,13 +1750,13 @@
           <button class="arrow-nav-btn" id="prev-img-btn" onclick="changeCharacterImage(-1)" title="前の画像">&lt;</button>
           <div class="reveal-stage" id="reveal-stage" onclick="handleStageClick()">
             <div class="stage-canvas show-chara1-decor" id="stage-canvas">
-              <img class="persistent-decor persistent-lantern decor-chara1" id="persistent-lantern-img" src="lantern1.png" alt="ランタン装飾">
-              <img class="persistent-decor persistent-chess decor-chara1" id="persistent-chess-img" src="chess1.png" alt="チェス装飾">
-              <img class="persistent-decor persistent-cat decor-chara1" id="persistent-cat-img" src="cat1.png" alt="猫装飾">
+              <img class="persistent-decor persistent-lantern decor-chara1" id="persistent-lantern-img" src="ランタン1.png" alt="ランタン装飾">
+              <img class="persistent-decor persistent-chess decor-chara1" id="persistent-chess-img" src="チェス1.png" alt="チェス装飾">
+              <img class="persistent-decor persistent-cat decor-chara1" id="persistent-cat-img" src="猫1.png" alt="猫装飾">
 
-              <img class="persistent-decor persistent-clock2 decor-chara2" id="persistent-clock-img" src="clock1.png" alt="時計装飾">
-              <img class="persistent-decor persistent-chess2 decor-chara2" id="persistent-chess2-img" src="chess2.png" alt="チェス2装飾">
-              <img class="persistent-decor persistent-book2 decor-chara2" id="persistent-book-img" src="book1.png" alt="本装飾">
+              <img class="persistent-decor persistent-clock2 decor-chara2" id="persistent-clock-img" src="時計1.png" alt="時計装飾">
+              <img class="persistent-decor persistent-chess2 decor-chara2" id="persistent-chess2-img" src="チェス2.png" alt="チェス2装飾">
+              <img class="persistent-decor persistent-book2 decor-chara2" id="persistent-book-img" src="本1.png" alt="本装飾">
 
               <img class="layer-silhouette" id="spec-silhouette-img" src="" alt="シルエット">
               <img class="layer-full" id="spec-full-img" src="" alt="キャラクター画像">
@@ -2077,14 +2069,14 @@
         jp: '黒瀬 依都',
         en: 'ITO KUROSE',
         frameClass: 'size-tall custom-png-frame',
-        imgHtml: `<img class="custom-frame-img" src="chara1-frame.png" alt="黒瀬 依都">`
+        imgHtml: `<img class="custom-frame-img" src="依都 額縁.png" alt="黒瀬 依都">`
       },
       {
         id: 'chara2',
         jp: '黒瀬 朔',
         en: 'SAKU KUROSE',
         frameClass: 'size-tall custom-png-frame',
-        imgHtml: `<img class="custom-frame-img" src="kurose reonn.png" alt="黒瀬 朔">`
+        imgHtml: `<img class="custom-frame-img" src="朔 額縁.png" alt="黒瀬 朔">`
       }
     ];
 
@@ -2389,10 +2381,10 @@ Outfit details:
 - Right-hip ruffles: Layered, wavy black ruffles and draped bustle/overskirt fabric fanning out from the right hip/side with dynamic volume.
 - Cape: Asymmetric single-shoulder cape in dark navy/black worn on the left shoulder, featuring a clearly visible pale blue oxypetalum (tweedia / blue star) flower brooch with five rounded petals, a deeper blue center ring and white core, gold chain and tassels at the shoulder, white lace trim along the hem, and white ribbon/fabric tails trailing behind.
 - Legwear & Boots: Black thigh garter strap with a metal ring and vertical strap on the left thigh; black chunky platform lace-up boots with a clearly visible, distinct pale blue oxypetalum (tweedia / blue star) flower ornament attached prominently on the outer side of both boot cuffs.`,
-        silhouetteImg: "chara1-silhouette.jpg",
+        silhouetteImg: "依都立ち絵1 シルエット.png",
         images: [
-          { full: "chara1-full.jpg", silhouette: "chara1-silhouette.jpg" },
-          { full: "いと立ち絵2.jpg", silhouette: "いと立ち絵2 シルエット.png" }
+          { full: "依都立ち絵1.png", silhouette: "依都立ち絵1 シルエット.png" },
+          { full: "依都立ち絵2.png", silhouette: "依都立ち絵2 シルエット.png" }
         ]
       },
       chara2: {
@@ -2618,9 +2610,9 @@ Outfit details:
         quote: "",
         appearancePrompt: "1boy, 178cm tall, handsome boyish face, young male face, cute modern vampire boy, black hair, side-swept bangs, long diagonal bangs falling toward one side, soft layered hair framing the face, small cute half-up ponytail, short spiky half-up ponytail, short back hair, narrow eyes, half-lidded amber eyes, golden amber irises, downward-slanted outer eye corners, sparkling four-point star eye highlight, light blush, tiny cute fang, bored expression, unamused half-lidded expression, tired indifferent look as if saying whatever is this good enough",
         outfitPrompt: "wearing baggy oversized black t-shirt layered over tight-fitting black and white striped long sleeve shirt, baggy washed black jeans with star patches, silver chain necklace with a star charm, plain black leather belt, silver chain hanging from left hip down to left buttock, black and white star sneakers, modern street fashion",
-        silhouetteImg: "reon tatie2.png",
+        silhouetteImg: "朔立ち絵1 シルエット.png",
         images: [
-          { full: "reon tatie1.jpg", silhouette: "reon tatie2.png" },
+          { full: "朔立ち絵1.png", silhouette: "朔立ち絵1 シルエット.png" },
           { full: "朔立ち絵2.jpg", silhouette: "朔立ち絵2 シルエット.jpg" }
         ]
       }
